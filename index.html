@@ -760,7 +760,7 @@
     }
 
     /* Custom Modal for .kls Import choice */
-    #modalBackdrop {
+    #modalBackdrop, #saveModalBackdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
@@ -769,7 +769,38 @@
       justify-content: center;
       z-index: 100;
     }
-    #modalBackdrop.open { display: flex; }
+    #modalBackdrop.open, #saveModalBackdrop.open { display: flex; }
+
+    .modal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .modal-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid #55557a;
+      background: #12121e;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+    }
+    .modal-input:focus {
+      border-color: #7c68ea;
+      box-shadow: 0 0 0 2px rgba(110, 88, 224, 0.3);
+    }
+    .modal-ext-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b7b7d8;
+      background: #2a2a42;
+      padding: 7px 10px;
+      border-radius: 5px;
+    }
 
     .modal-box {
       width: min(400px, 92vw);
@@ -978,6 +1009,22 @@
     </div>
   </div>
 
+  <!-- Save .kls Modal (Fallback when browser doesn't support native Save As picker) -->
+  <div id="saveModalBackdrop">
+    <div class="modal-box">
+      <h3>บันทึกรายการเพลง (.kls)</h3>
+      <p id="saveModalMsg">ตั้งชื่อไฟล์ที่ต้องการบันทึก (เบราว์เซอร์นี้จะบันทึกลงโฟลเดอร์ดาวน์โหลด)</p>
+      <div class="modal-input-row">
+        <input id="txtSaveFileName" class="modal-input" type="text" autocomplete="off" />
+        <span class="modal-ext-badge">.kls</span>
+      </div>
+      <div class="modal-actions">
+        <button id="btnSaveConfirm" class="modal-btn primary">บันทึกไฟล์</button>
+        <button id="btnSaveCancel" class="modal-btn cancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1050,6 +1097,11 @@
         btnModalReplace: document.getElementById('btnModalReplace'),
         btnModalAppend: document.getElementById('btnModalAppend'),
         btnModalCancel: document.getElementById('btnModalCancel'),
+        saveModalBackdrop: document.getElementById('saveModalBackdrop'),
+        saveModalMsg: document.getElementById('saveModalMsg'),
+        txtSaveFileName: document.getElementById('txtSaveFileName'),
+        btnSaveConfirm: document.getElementById('btnSaveConfirm'),
+        btnSaveCancel: document.getElementById('btnSaveCancel'),
         toast: document.getElementById('toast')
       };
 
@@ -1850,7 +1902,70 @@
       });
 
       // === Save & Load .kls (Compatible with VB.NET SingWithMe) ===
-      el.btnlssave.addEventListener('click', () => {
+      let pendingSavePayload = null;
+
+      function getDefaultPlaylistBaseName() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `Playlist_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      }
+
+      function sanitizeKlsFileName(rawName) {
+        let name = String(rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+        if (!name) name = getDefaultPlaylistBaseName();
+        if (!name.toLowerCase().endsWith('.kls')) name += '.kls';
+        return name;
+      }
+
+      function downloadKlsBlob(jsonText, fileName, songCount) {
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`บันทึกไฟล์ ${fileName} (${songCount} เพลง) แล้ว`);
+      }
+
+      function openSaveNameModal(jsonText, defaultBaseName, songCount) {
+        pendingSavePayload = { jsonText, songCount };
+        el.saveModalMsg.textContent = `พบ ${songCount} เพลงในคิว — ตั้งชื่อไฟล์ที่ต้องการบันทึก (เบราว์เซอร์นี้จะบันทึกลงโฟลเดอร์ดาวน์โหลด)`;
+        el.txtSaveFileName.value = defaultBaseName;
+        el.saveModalBackdrop.classList.add('open');
+        setTimeout(() => {
+          el.txtSaveFileName.focus();
+          el.txtSaveFileName.select();
+        }, 30);
+      }
+
+      function confirmSaveNameModal() {
+        if (!pendingSavePayload) return;
+        const fname = sanitizeKlsFileName(el.txtSaveFileName.value);
+        const { jsonText, songCount } = pendingSavePayload;
+        pendingSavePayload = null;
+        el.saveModalBackdrop.classList.remove('open');
+        downloadKlsBlob(jsonText, fname, songCount);
+      }
+
+      el.btnSaveConfirm.addEventListener('click', confirmSaveNameModal);
+      el.btnSaveCancel.addEventListener('click', () => {
+        pendingSavePayload = null;
+        el.saveModalBackdrop.classList.remove('open');
+      });
+      el.txtSaveFileName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmSaveNameModal();
+        } else if (e.key === 'Escape') {
+          pendingSavePayload = null;
+          el.saveModalBackdrop.classList.remove('open');
+        }
+      });
+
+      el.btnlssave.addEventListener('click', async () => {
         const exportable = state.queue
           .filter((s) => !s.LocalBlobUrl && (s.VideoId || s.VideoUrl))
           .map((s) => ({
@@ -1867,19 +1982,37 @@
           return;
         }
 
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const fname = `Playlist_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.kls`;
-        const blob = new Blob([JSON.stringify(exportable, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fname;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast(`บันทึกไฟล์ ${fname} (${exportable.length} เพลง) แล้ว`);
+        const defaultBaseName = getDefaultPlaylistBaseName();
+        const suggestedName = `${defaultBaseName}.kls`;
+        const jsonText = JSON.stringify(exportable, null, 2);
+
+        // 1) เบราว์เซอร์ที่รองรับ File System Access API (Chrome / Edge / Brave บน PC) -> ขึ้นหน้าต่างเลือกโฟลเดอร์ + ตั้งชื่อไฟล์จริง
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const fileHandle = await window.showSaveFilePicker({
+              suggestedName,
+              types: [
+                {
+                  description: 'SingWithMe Karaoke Playlist (.kls)',
+                  accept: { 'application/json': ['.kls'] }
+                }
+              ]
+            });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonText);
+            await writable.close();
+            showToast(`บันทึกไฟล์ ${fileHandle.name} (${exportable.length} เพลง) แล้ว`);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return; // ผู้ใช้กดยกเลิก
+            }
+            // หากเบราว์เซอร์บล็อกหรือเกิดข้อผิดพลาดอื่น ให้ตกไปใช้กล่องตั้งชื่อไฟล์แทน
+          }
+        }
+
+        // 2) เบราว์เซอร์ที่ไม่รองรับการเลือกโฟลเดอร์ (Firefox / Safari / มือถือ / Smart TV) -> ขึ้นกล่องให้ตั้งชื่อไฟล์ก่อนดาวน์โหลด
+        openSaveNameModal(jsonText, defaultBaseName, exportable.length);
       });
 
       el.btnlsload.addEventListener('click', () => {
