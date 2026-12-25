@@ -1,0 +1,9 @@
+{
+  "name": "singwithme-web",
+  "version": "1.0.0",
+  "description": "SingWithMe Web Karaoke Player (Vercel Serverless + YouTube Search)",
+  "type": "module",
+  "dependencies": {
+    "yt-search": "^2.12.1"
+  }
+}
