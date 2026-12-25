@@ -13,6 +13,23 @@ function extractVideoId(input) {
   return null;
 }
 
+// เชื่อมคำ "คาราโอเกะ" หรือ "karaoke" ด้านหน้าชื่อเพลงอัตโนมัติ
+function buildKaraokeQuery(rawQuery) {
+  const q = rawQuery.trim();
+  // ถ้าผู้ใช้พิมพ์คำว่า คาราโอเกะ หรือ karaoke มาแล้ว ไม่ต้องเติมซ้ำ
+  if (/คาราโอเกะ|karaoke/i.test(q)) {
+    return q;
+  }
+  const hasThai = /[\u0E00-\u0E7F]/.test(q);
+  return hasThai ? `คาราโอเกะ ${q}` : `karaoke ${q}`;
+}
+
+// คัดกรองเฉพาะคลิปที่เป็นคาราโอเกะ (ตรวจจากชื่อคลิปและชื่อช่อง)
+function isKaraokeVideo(v) {
+  const text = `${v.title || ''} ${v.author?.name || ''}`;
+  return /คาราโอเกะ|karaoke|ซาวด์ฟ้อน|ซาวด์ดนตรี|ดนตรีสด|soundfont|midi|instrumental|backing\s*track|no\s*vocal|ตัดเสียงร้อง|ลดคีย์|เพิ่มคีย์/i.test(text);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -31,6 +48,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    // กรณีวางลิงก์ YouTube โดยตรง ให้ดึงคลิปนั้นเลยโดยไม่เติมคำ
     const directId = extractVideoId(q);
     if (directId) {
       const video = await ytSearch({ videoId: directId });
@@ -48,20 +66,24 @@ export default async function handler(req, res) {
       }
     }
 
-    const result = await ytSearch({ query: q, hl: 'th', gl: 'TH' });
-    const videos = Array.isArray(result?.videos) ? result.videos : [];
+    const searchQuery = buildKaraokeQuery(q);
+    const result = await ytSearch({ query: searchQuery, hl: 'th', gl: 'TH' });
+    const videos = Array.isArray(result?.videos)
+      ? result.videos.filter((v) => v && v.videoId && v.title)
+      : [];
 
-    const songs = videos
-      .filter((v) => v && v.videoId && v.title)
-      .slice(0, limit)
-      .map((v) => ({
-        VideoId: v.videoId,
-        Title: v.title,
-        Channel: v.author?.name || '',
-        DurationText: v.timestamp || '',
-        ThumbnailUrl: v.thumbnail || `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
-        VideoUrl: `https://www.youtube.com/watch?v=${v.videoId}`
-      }));
+    // ด่านที่ 2: คัดเอาเฉพาะคลิปที่เป็นคาราโอเกะ (ถ้าไม่เจอเลยค่อยคืนผลปกติเป็นตัวสำรอง)
+    const karaokeOnly = videos.filter(isKaraokeVideo);
+    const selected = karaokeOnly.length > 0 ? karaokeOnly : videos;
+
+    const songs = selected.slice(0, limit).map((v) => ({
+      VideoId: v.videoId,
+      Title: v.title,
+      Channel: v.author?.name || '',
+      DurationText: v.timestamp || '',
+      ThumbnailUrl: v.thumbnail || `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+      VideoUrl: `https://www.youtube.com/watch?v=${v.videoId}`
+    }));
 
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
     return res.status(200).json(songs);
