@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SingWithMe — Web Karaoke (Smart TV Ready)</title>
+  <title>SingWithMe — Web Karaoke (Smart TV Fixed)</title>
   <style>
     :root {
       --bg-app: #0f0f18;
@@ -226,7 +226,7 @@
     .list-box::-webkit-scrollbar-thumb { background: #383854; border-radius: 4px; }
     .list-box::-webkit-scrollbar-thumb:hover { background: #4d4d72; }
 
-    /* Empty centered watermark text (No CSS inset for old WebView compat) */
+    /* Empty centered watermark text */
     .empty-placeholder {
       position: absolute;
       top: 0;
@@ -619,6 +619,54 @@
       max-width: 500px;
       line-height: 1.5;
     }
+
+    /* Error 5 Action Overlay Banner (No Auto-Looping) */
+    #errorActionBar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 680px;
+      background: rgba(24, 18, 34, 0.95);
+      border: 2px solid #e05260;
+      border-radius: 8px;
+      padding: 12px 14px;
+      z-index: 32;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+    }
+    #errorActionBar.show {
+      display: flex;
+    }
+    #errorActionText {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffd5da;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .error-action-btns {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .error-action-btns > button {
+      margin-right: 8px;
+      margin-bottom: 4px;
+      height: 34px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+    #btnErrRetry { background: var(--accent); }
+    #btnErrEmbed { background: #2d7c5c; }
+    #btnErrExternal { background: #b5452a; }
+    #btnErrDismiss { background: #3b3b54; }
 
     /* 5-Second Auto-Fade Title Overlay Banner */
     #titleOverlay {
@@ -1055,6 +1103,16 @@
         </div>
 
         <div id="titleOverlay">🎵 SingWithMe</div>
+
+        <div id="errorActionBar">
+          <div id="errorActionText">⚠ ตัวเล่น YouTube บนทีวีแจ้ง Error 5 (หยุดรีโหลดอัตโนมัติแล้วเพื่อไม่ให้จอกระพริบ)</div>
+          <div class="error-action-btns">
+            <button id="btnErrRetry">🔄 โหลดใหม่ครั้งเดียว</button>
+            <button id="btnErrEmbed">🎬 สลับโหมด Embed ตรง</button>
+            <button id="btnErrExternal">↗ เปิดในแอป YouTube</button>
+            <button id="btnErrDismiss">ปิดแถบนี้</button>
+          </div>
+        </div>
       </div>
 
       <div id="pnlPlayerBar">
@@ -1064,7 +1122,7 @@
           <button id="btnPlayPause" class="btn-player" title="เล่น / พัก">▶</button>
           <button id="btnStop" class="btn-player" title="หยุด">⏹</button>
           <button id="btnNext" class="btn-player" title="เพลงถัดไป (F9)">⏭</button>
-          <button id="btnReloadYt" class="btn-player" title="รีโหลดตัวเล่นต่อจากวินาทีเดิม (แก้ Error 5)">🔄</button>
+          <button id="btnReloadYt" class="btn-player" title="รีโหลดตัวเล่นต่อจากวินาทีเดิม">🔄</button>
           <div id="lblTime">00:00 / 00:00</div>
           <input id="trkSeek" type="range" min="0" max="1000" value="0" />
           <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง (M)">🔊</button>
@@ -1081,11 +1139,12 @@
       <div class="right-content">
         <div class="tool-card">
           <h4>
-            <span>📺 โหมดสมาร์ททีวี (แก้ Error 5)</span>
+            <span>📺 โหมดสมาร์ททีวี</span>
             <span id="lblTvModeVal" class="status-badge">ปิด</span>
           </h4>
           <button id="btnSmartTvMode" class="btn-toggle">โหมดทีวี: ปิด — คลิกเพื่อเปิด</button>
-          <p class="tool-note">รีเซ็ตตัวถอดรหัสภาพทุกเพลงและเลี่ยง CSS Scale เพื่อลด Error 5 บน Android TV / TV Bro / BrowseHere</p>
+          <button id="btnManualStart" class="btn-secondary-full">เริ่มเล่นอัตโนมัติ: เปิด (คลิกเพื่อสลับเป็นกดเล่นเอง)</button>
+          <p class="tool-note">หากทีวีขึ้น Error 5 ทันทีตอนเริ่มเพลง ให้สลับเป็น "กดเล่นเอง" แล้วกดปุ่ม ▶ กลางจอ YouTube เอง</p>
         </div>
 
         <div class="tool-card">
@@ -1098,7 +1157,7 @@
             <button class="btn-mode" data-engine="embed">Embed ตรง (ทีวีเก่า)</button>
           </div>
           <button id="btnOpenExternalYt" class="btn-secondary-full">↗ เปิดเพลงนี้ในแอป YouTube / SmartTube</button>
-          <p class="tool-note">หากขึ้น Error 5 ตลอด ให้สลับเป็น "Embed ตรง" (กด ⏭ เองเมื่อจบเพลง) หรือกดเปิดในแอป YouTube ของทีวี</p>
+          <p class="tool-note">หาก API ขึ้น Error 5 ให้สลับเป็น "Embed ตรง" (กด ⏭ เองเมื่อจบเพลง) หรือกดเปิดในแอป YouTube ของทีวี</p>
         </div>
 
         <div class="tool-card">
@@ -1111,7 +1170,7 @@
             <button class="btn-quality" data-quality="720">720p</button>
             <button class="btn-quality" data-quality="480">480p</button>
           </div>
-          <p class="tool-note">บนสมาร์ททีวีแนะนำตั้ง "อัตโนมัติ" หากเกิด Error 5 เพราะบางรุ่นไม่รองรับการย่อขยายกรอบวิดีโอ</p>
+          <p class="tool-note">บนสมาร์ททีวีแนะนำตั้ง "อัตโนมัติ" เพราะบางรุ่นไม่รองรับการย่อขยายกรอบวิดีโอ</p>
         </div>
 
         <div class="tool-card">
@@ -1201,7 +1260,6 @@
     (function () {
       'use strict';
 
-      // Detect Smart TV / Android TV browsers (TV Bro, BrowseHere, Mi Box, TCL, Fire TV, etc.)
       function detectSmartTv() {
         var ua = (navigator.userAgent || '').toLowerCase();
         return /android tv|googletv|smart-tv|smarttv|aftt|aftm|aftb|afts|mibox|mitv|tcl|bravia|tv bro|browsehere|crkey|web0s|tizen|viera|netcast/.test(ua);
@@ -1210,12 +1268,14 @@
       var TV_MODE_KEY = 'singwithme_smart_tv_mode';
       var ENGINE_KEY = 'singwithme_yt_engine';
       var QUALITY_STORAGE_KEY = 'singwithme_yt_quality_cap';
+      var MANUAL_START_KEY = 'singwithme_manual_start';
 
       // === State ===
       var state = {
         isLeftPinned: true,
         isRightPinned: false,
         smartTvMode: detectSmartTv(),
+        manualStart: false,
         ytEngine: 'api', // 'api' | 'embed'
         activeEmbedFallback: false,
         queue: [],
@@ -1227,10 +1287,6 @@
         pendingYouTubeId: null,
         pendingStartSec: 0,
         lastKnownTime: 0,
-        error5Retries: 0,
-        useNoCookieHost: false,
-        recoveryTimer: null,
-        stablePlayTimer: null,
         isSeeking: false,
         isMuted: false,
         volume: 85,
@@ -1264,6 +1320,12 @@
         localVideo: document.getElementById('localVideo'),
         lblVideoDemo: document.getElementById('lblVideoDemo'),
         titleOverlay: document.getElementById('titleOverlay'),
+        errorActionBar: document.getElementById('errorActionBar'),
+        errorActionText: document.getElementById('errorActionText'),
+        btnErrRetry: document.getElementById('btnErrRetry'),
+        btnErrEmbed: document.getElementById('btnErrEmbed'),
+        btnErrExternal: document.getElementById('btnErrExternal'),
+        btnErrDismiss: document.getElementById('btnErrDismiss'),
         lblNowPlaying: document.getElementById('lblNowPlaying'),
         btnToggleLeft: document.getElementById('btnToggleLeft'),
         btnToggleRight: document.getElementById('btnToggleRight'),
@@ -1277,6 +1339,7 @@
         trkVolume: document.getElementById('trkVolume'),
         btnFullscreen: document.getElementById('btnFullscreen'),
         btnSmartTvMode: document.getElementById('btnSmartTvMode'),
+        btnManualStart: document.getElementById('btnManualStart'),
         lblTvModeVal: document.getElementById('lblTvModeVal'),
         lblEngineVal: document.getElementById('lblEngineVal'),
         btnOpenExternalYt: document.getElementById('btnOpenExternalYt'),
@@ -1320,7 +1383,15 @@
         }, 3000);
       }
 
-      // Safe runtime error display for TV browsers without DevTools
+      function hideErrorActionBar() {
+        el.errorActionBar.classList.remove('show');
+      }
+
+      function showErrorActionBar(text) {
+        el.errorActionText.textContent = text;
+        el.errorActionBar.classList.add('show');
+      }
+
       window.addEventListener('error', function (ev) {
         if (ev && ev.message) {
           showToast('ข้อผิดพลาดหน้าเว็บ: ' + ev.message);
@@ -1499,15 +1570,31 @@
       });
 
       // === Smart TV Mode & YouTube Engine Controls ===
+      function applyManualStartUI(showFeedback) {
+        el.btnManualStart.textContent = state.manualStart
+          ? 'เริ่มเล่นอัตโนมัติ: ปิด (กด ▶ บนจอ YouTube เอง)'
+          : 'เริ่มเล่นอัตโนมัติ: เปิด (คลิกเพื่อสลับเป็นกดเล่นเอง)';
+        if (showFeedback) {
+          showToast(state.manualStart
+            ? 'ปิด Autoplay แล้ว — เพลงถัดไปให้กดปุ่ม ▶ บนจอ YouTube เองเพื่อเลี่ยง Error 5'
+            : 'เปิดเริ่มเล่นอัตโนมัติแล้ว');
+        }
+      }
+
+      el.btnManualStart.addEventListener('click', function () {
+        state.manualStart = !state.manualStart;
+        try { localStorage.setItem(MANUAL_START_KEY, state.manualStart ? '1' : '0'); } catch (e) {}
+        applyManualStartUI(true);
+      });
+
       function applySmartTvModeUI(showFeedback) {
         el.btnSmartTvMode.classList.toggle('active', state.smartTvMode);
         el.btnSmartTvMode.textContent = state.smartTvMode
-          ? 'โหมดทีวี: เปิดอยู่ (ลด Error 5)'
+          ? 'โหมดทีวี: เปิดอยู่ (ปิด CSS Scale)'
           : 'โหมดทีวี: ปิด — คลิกเพื่อเปิด';
         el.lblTvModeVal.textContent = state.smartTvMode ? 'เปิดอยู่' : 'ปิด';
         el.lblTvModeVal.classList.toggle('warn', !state.smartTvMode);
 
-        // When Smart TV Mode is ON, reset CSS scaling to prevent WebView SurfaceView corruption
         if (state.smartTvMode && state.qualityCap !== 'auto') {
           setYouTubeQualityCap('auto', false);
         } else {
@@ -1517,7 +1604,7 @@
 
         if (showFeedback) {
           showToast(state.smartTvMode
-            ? 'เปิดโหมดสมาร์ททีวีแล้ว (รีเซ็ตตัวถอดรหัสทุกเพลงและปิด CSS Scale)'
+            ? 'เปิดโหมดสมาร์ททีวีแล้ว (ปิด CSS Scale และปิดลากวาง)'
             : 'ปิดโหมดสมาร์ททีวีแล้ว');
         }
       }
@@ -1545,10 +1632,10 @@
 
         if (showFeedback) {
           showToast(state.ytEngine === 'embed'
-            ? 'เปลี่ยนเป็นโหมด Embed ตรง (ลด Error 5 บนทีวีเก่า — กด ⏭ เพื่อข้ามเพลง)'
+            ? 'เปลี่ยนเป็นโหมด Embed ตรง (ไม่ใช้ JS API — กด ⏭ เพื่อข้ามเพลง)'
             : 'เปลี่ยนเป็นโหมด API (รันคิวต่อเพลงอัตโนมัติ)');
           if (state.mode === 'youtube' && state.currentIndex >= 0 && state.currentIndex < state.queue.length) {
-            reloadCurrentYouTube(false);
+            reloadCurrentYouTube();
           }
         }
       }
@@ -1562,7 +1649,7 @@
         })(modeBtns[mi]);
       }
 
-      el.btnOpenExternalYt.addEventListener('click', function () {
+      function openCurrentInExternalYouTube() {
         if (state.currentIndex < 0 || state.currentIndex >= state.queue.length) {
           showToast('ยังไม่มีเพลง YouTube ที่กำลังเล่น');
           return;
@@ -1578,9 +1665,23 @@
         if (!win) {
           window.location.href = url;
         }
-      });
+      }
 
-      // === YouTube Quality Cap (Viewport Scaling Trick for 720p / 480p) ===
+      el.btnOpenExternalYt.addEventListener('click', openCurrentInExternalYouTube);
+
+      // Error Action Bar buttons
+      el.btnErrRetry.addEventListener('click', function () {
+        hideErrorActionBar();
+        reloadCurrentYouTube();
+      });
+      el.btnErrEmbed.addEventListener('click', function () {
+        hideErrorActionBar();
+        setYouTubeEngine('embed', true);
+      });
+      el.btnErrExternal.addEventListener('click', openCurrentInExternalYouTube);
+      el.btnErrDismiss.addEventListener('click', hideErrorActionBar);
+
+      // === YouTube Quality Cap (Viewport Scaling Trick for Desktop 720p / 480p) ===
       var QUALITY_CAPS = {
         '720': { width: 1280, height: 720, ytHint: 'hd720', label: 'ไม่เกิน 720p' },
         '480': { width: 854, height: 480, ytHint: 'large', label: 'ไม่เกิน 480p' }
@@ -1589,7 +1690,6 @@
       function applyYouTubeQualityCap() {
         var cap = QUALITY_CAPS[state.qualityCap];
         var box = el.ytPlayerContainer;
-        // Never apply CSS transform scale in Smart TV Mode or Embed mode (breaks Android WebView hardware video layer)
         if (!cap || state.smartTvMode || state.activeEmbedFallback || state.ytEngine === 'embed') {
           box.style.left = '0';
           box.style.top = '0';
@@ -1649,12 +1749,6 @@
 
         applyYouTubeQualityCap();
 
-        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer && typeof state.ytPlayer.setPlaybackQuality === 'function') {
-          try {
-            state.ytPlayer.setPlaybackQuality(capInfo ? capInfo.ytHint : 'default');
-          } catch (e) {}
-        }
-
         if (showFeedback && !(capInfo && state.smartTvMode)) {
           var msg = capInfo
             ? ('คุมความชัด YouTube ' + capInfo.label + ' (มีผลกับช่วงวิดีโอถัดไปหรือเพลงถัดไป)')
@@ -1672,11 +1766,15 @@
         })(qualityBtns[qi]);
       }
 
-      // Restore saved Smart TV / Engine / Quality preferences
+      // Restore saved preferences
       try {
         var savedTv = localStorage.getItem(TV_MODE_KEY);
         if (savedTv === '1' || savedTv === '0') {
           state.smartTvMode = savedTv === '1';
+        }
+        var savedManual = localStorage.getItem(MANUAL_START_KEY);
+        if (savedManual === '1' || savedManual === '0') {
+          state.manualStart = savedManual === '1';
         }
         var savedEngine = localStorage.getItem(ENGINE_KEY);
         if (savedEngine === 'api' || savedEngine === 'embed') {
@@ -1687,6 +1785,7 @@
           setYouTubeQualityCap(savedCap, false);
         }
       } catch (e) {}
+      applyManualStartUI(false);
       applySmartTvModeUI(false);
 
       window.addEventListener('resize', applyYouTubeQualityCap);
@@ -1703,7 +1802,7 @@
         stageObserver.observe(el.videoStage);
       }
 
-      // === YouTube IFrame API & Direct Embed Fallback ===
+      // === YouTube IFrame API & Direct Embed (NO Auto-Refresh Loop) ===
       function loadYouTubeApiScript() {
         if (window.YT && window.YT.Player) {
           state.ytApiReady = true;
@@ -1717,13 +1816,6 @@
         }
       }
 
-      function clearRecoveryTimers() {
-        clearTimeout(state.recoveryTimer);
-        state.recoveryTimer = null;
-        clearTimeout(state.stablePlayTimer);
-        state.stablePlayTimer = null;
-      }
-
       function destroyYtPlayerSafely() {
         if (state.ytPlayer && typeof state.ytPlayer.destroy === 'function') {
           try { state.ytPlayer.destroy(); } catch (e) {}
@@ -1732,25 +1824,23 @@
         state.ytReady = false;
       }
 
-      function startDirectYouTubeEmbed(vid, startSec, useNoCookie) {
-        clearRecoveryTimers();
+      function startDirectYouTubeEmbed(vid, startSec) {
+        hideErrorActionBar();
         destroyYtPlayerSafely();
         state.activeEmbedFallback = true;
         applyYouTubeQualityCap();
 
-        var host = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
         var params = [
-          'autoplay=1',
+          'autoplay=' + (state.manualStart ? '0' : '1'),
           'playsinline=1',
           'rel=0',
           'fs=1',
-          'iv_load_policy=3',
-          'modestbranding=1'
+          'iv_load_policy=3'
         ];
         if (startSec > 0) {
           params.push('start=' + startSec);
         }
-        var src = host + '/embed/' + encodeURIComponent(vid) + '?' + params.join('&');
+        var src = 'https://www.youtube.com/embed/' + encodeURIComponent(vid) + '?' + params.join('&');
 
         el.ytPlayerContainer.innerHTML = '';
         var iframe = document.createElement('iframe');
@@ -1761,7 +1851,7 @@
         iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
         el.ytPlayerContainer.appendChild(iframe);
 
-        el.btnPlayPause.textContent = '⏸';
+        el.btnPlayPause.textContent = state.manualStart ? '▶' : '⏸';
         var current = state.queue[state.currentIndex];
         if (current) {
           el.lblNowPlaying.textContent = '▶ [โหมด Embed ตรง] ' + current.Title + ' (กด ⏭ เมื่อจบเพลง)';
@@ -1786,14 +1876,12 @@
       function startYouTubeVideo(vid, options) {
         options = options || {};
         var startSec = Math.max(0, Math.floor(Number(options.startSec) || 0));
-        var forceRecreate = Boolean(options.forceRecreate) || state.smartTvMode;
-        var useNoCookie = (typeof options.useNoCookie === 'boolean') ? options.useNoCookie : state.useNoCookieHost;
+        var forceRecreate = Boolean(options.forceRecreate);
 
-        clearRecoveryTimers();
+        hideErrorActionBar();
 
-        // Direct Embed mode bypasses YT JS API completely (best for problematic Smart TV WebViews)
         if (state.ytEngine === 'embed' || options.directEmbed) {
-          startDirectYouTubeEmbed(vid, startSec, useNoCookie);
+          startDirectYouTubeEmbed(vid, startSec);
           return;
         }
 
@@ -1809,30 +1897,29 @@
           return;
         }
 
-        // Reuse existing ready player on desktop (on Smart TV we cleanly recreate to free MediaCodec memory)
+        // Reuse existing healthy YT.Player via loadVideoById / cueVideoById to avoid recreating WebView iframe unnecessarily
         if (!forceRecreate && state.ytPlayer && state.ytReady && typeof state.ytPlayer.loadVideoById === 'function') {
-          state.ytPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
+          if (state.manualStart && typeof state.ytPlayer.cueVideoById === 'function') {
+            state.ytPlayer.cueVideoById({ videoId: vid, startSeconds: startSec });
+          } else {
+            state.ytPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
+          }
           if (state.speed !== 1.0) {
             try { state.ytPlayer.setPlaybackRate(state.speed); } catch (e) {}
           }
-          try {
-            state.ytPlayer.setVolume(state.volume);
-            if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
-          } catch (e) {}
           return;
         }
 
-        // Clean recreate with target videoId
+        // Clean recreate ONLY on first song or when user explicitly clicks Reload
         destroyYtPlayerSafely();
         el.ytPlayerContainer.innerHTML = '<div id="ytPlayerMount"></div>';
 
         var playerVars = {
-          autoplay: 1,
+          autoplay: state.manualStart ? 0 : 1,
           rel: 0,
           fs: 1,
           iv_load_policy: 3,
           cc_load_policy: 0,
-          modestbranding: 1,
           playsinline: 1,
           enablejsapi: 1
         };
@@ -1843,7 +1930,7 @@
           playerVars.origin = window.location.origin;
         }
 
-        var playerConfig = {
+        state.ytPlayer = new YT.Player('ytPlayerMount', {
           width: '100%',
           height: '100%',
           videoId: vid,
@@ -1851,33 +1938,35 @@
           events: {
             onReady: function (ev) {
               state.ytReady = true;
-              try {
-                ev.target.setVolume(state.volume);
-                if (state.isMuted) ev.target.mute(); else ev.target.unMute();
-              } catch (e) {}
-              // Only touch playbackRate if user changed it (calling setPlaybackRate(1) can trigger Error 5 on TV WebView)
+              // Do NOT call playVideo() or unMute() when autoplay: 1 is already active (prevents double-init & Error 5 on TV WebView)
+              if (state.isMuted) {
+                try { ev.target.mute(); } catch (e) {}
+              } else if (state.volume !== 85) {
+                try { ev.target.setVolume(state.volume); } catch (e) {}
+              }
               if (state.speed !== 1.0) {
                 try { ev.target.setPlaybackRate(state.speed); } catch (e) {}
               }
               applyYouTubeQualityCap();
-              if (!state.smartTvMode && QUALITY_CAPS[state.qualityCap] && typeof ev.target.setPlaybackQuality === 'function') {
-                try { ev.target.setPlaybackQuality(QUALITY_CAPS[state.qualityCap].ytHint); } catch (e) {}
-              }
               if (state.pendingYouTubeId && state.pendingYouTubeId !== vid) {
                 var nextVid = state.pendingYouTubeId;
                 var nextStart = state.pendingStartSec || 0;
                 state.pendingYouTubeId = null;
                 state.pendingStartSec = 0;
-                ev.target.loadVideoById({ videoId: nextVid, startSeconds: nextStart });
+                if (state.manualStart && typeof ev.target.cueVideoById === 'function') {
+                  ev.target.cueVideoById({ videoId: nextVid, startSeconds: nextStart });
+                } else {
+                  ev.target.loadVideoById({ videoId: nextVid, startSeconds: nextStart });
+                }
               } else {
                 state.pendingYouTubeId = null;
                 state.pendingStartSec = 0;
-                try { ev.target.playVideo(); } catch (e) {}
               }
             },
             onStateChange: function (ev) {
               if (state.mode !== 'youtube' || state.activeEmbedFallback) return;
               if (ev.data === YT.PlayerState.PLAYING) {
+                hideErrorActionBar();
                 el.btnPlayPause.textContent = '⏸';
                 var current = state.queue[state.currentIndex];
                 if (current) {
@@ -1887,10 +1976,6 @@
                     showTitleOverlay(current.Title);
                   }
                 }
-                clearTimeout(state.stablePlayTimer);
-                state.stablePlayTimer = setTimeout(function () {
-                  if (state.mode === 'youtube') state.error5Retries = 0;
-                }, 6000);
               } else if (ev.data === YT.PlayerState.PAUSED) {
                 el.btnPlayPause.textContent = '▶';
               } else if (ev.data === YT.PlayerState.ENDED) {
@@ -1900,70 +1985,22 @@
             onError: function (ev) {
               if (state.mode !== 'youtube' || state.activeEmbedFallback) return;
               var code = ev.data;
-
-              // 3-Tier Auto-Recovery on Error 5 (HTML5 decoder/WebView crash on Smart TV)
-              if (code === 5 && state.error5Retries < 3) {
-                state.error5Retries += 1;
-                var attempt = state.error5Retries;
-                var current = state.queue[state.currentIndex];
-                var currentVid = current ? (current.VideoId || extractVideoId(current.VideoUrl)) : vid;
-                var resumeSec = Math.max(0, Math.floor(state.lastKnownTime || 0));
-
-                // Destroy immediately so TV WebView frees crashed hardware decoder
-                destroyYtPlayerSafely();
-                el.ytPlayerContainer.innerHTML = '';
-
-                if (attempt === 3) {
-                  var fbMsg = '⚠ พบ Error 5 ซ้ำ — สลับเป็นโหมด Embed ตรงต่อจาก ' + formatTime(resumeSec) + ' อัตโนมัติ';
-                  el.lblNowPlaying.textContent = fbMsg;
-                  showToast(fbMsg);
-                  clearTimeout(state.recoveryTimer);
-                  state.recoveryTimer = setTimeout(function () {
-                    if (state.mode !== 'youtube' || !currentVid) return;
-                    startDirectYouTubeEmbed(currentVid, resumeSec, false);
-                  }, 1000);
-                  return;
-                }
-
-                if (attempt === 2) {
-                  state.useNoCookieHost = !state.useNoCookieHost;
-                }
-
-                var recoveryMsg = '⚠ พบ Error 5 — กำลังรีโหลดตัวเล่นต่อจาก ' + formatTime(resumeSec) + ' (ครั้งที่ ' + attempt + '/2)...';
-                el.lblNowPlaying.textContent = recoveryMsg;
-                showToast(recoveryMsg);
-
-                clearTimeout(state.recoveryTimer);
-                state.recoveryTimer = setTimeout(function () {
-                  if (state.mode !== 'youtube' || !currentVid) return;
-                  startYouTubeVideo(currentVid, {
-                    startSec: resumeSec,
-                    forceRecreate: true,
-                    useNoCookie: state.useNoCookieHost
-                  });
-                }, 1200);
-                return;
-              }
-
               var msg = (code === 101 || code === 150)
                 ? 'คลิปนี้เจ้าของช่องปิดการเล่นบนเว็บอื่น (ลองเลือกเวอร์ชันอื่น)'
                 : (code === 5
-                  ? 'Error 5: ตัวเล่นทีวีขัดข้อง กด 🔄 โหลดใหม่ หรือเปิดเมนูขวา 🎛 เลือก "Embed ตรง"'
+                  ? 'Error 5: ตัวถอดรหัสภาพ WebView ของทีวีเล่นสตรีมนี้ไม่ได้ (หยุดรีโหลดซ้ำแล้ว)'
                   : 'ไม่สามารถเล่นวิดีโอ YouTube นี้ได้ (Error ' + code + ')');
-              showToast(msg);
               el.lblNowPlaying.textContent = '⚠ ' + msg;
+              showToast(msg);
+              if (code === 5) {
+                showErrorActionBar('⚠ พบ Error 5 บนเบราว์เซอร์ทีวี — เลือกลอง "Embed ตรง", "เปิดในแอป YouTube" หรือทดสอบเปิดเว็บผ่าน Firefox แทน');
+              }
             }
           }
-        };
-
-        if (useNoCookie) {
-          playerConfig.host = 'https://www.youtube-nocookie.com';
-        }
-
-        state.ytPlayer = new YT.Player('ytPlayerMount', playerConfig);
+        });
       }
 
-      function reloadCurrentYouTube(toggleHost) {
+      function reloadCurrentYouTube() {
         if (state.currentIndex < 0 || state.currentIndex >= state.queue.length) {
           showToast('ยังไม่มีเพลงที่กำลังเล่น');
           return;
@@ -1978,17 +2015,13 @@
         var vid = song.VideoId || extractVideoId(song.VideoUrl);
         if (!vid) return;
         var resumeSec = Math.max(0, Math.floor(state.lastKnownTime || 0));
-        state.error5Retries = 0;
-        if (toggleHost !== false) {
-          state.useNoCookieHost = !state.useNoCookieHost;
-        }
         state.mode = 'youtube';
         el.lblVideoDemo.style.display = 'none';
         el.localVideo.style.display = 'none';
         el.ytPlayerContainer.style.display = 'block';
         applyYouTubeQualityCap();
         showToast('กำลังรีโหลดเพลงต่อจาก ' + formatTime(resumeSec) + '...');
-        startYouTubeVideo(vid, { startSec: resumeSec, forceRecreate: true, useNoCookie: state.useNoCookieHost });
+        startYouTubeVideo(vid, { startSec: resumeSec, forceRecreate: true });
       }
 
       // Preload YouTube API
@@ -2224,7 +2257,6 @@
             e.stopPropagation();
             addSongToQueue(song);
           });
-          // Single-click or Enter/OK on TV remote adds song immediately
           row.addEventListener('click', function () {
             addSongToQueue(song);
           });
@@ -2308,7 +2340,6 @@
               '<button class="btn-del-queue" title="ลบออกจากคิว">🗑</button>' +
             '</div>';
 
-          // Single click / TV Remote OK plays song immediately
           row.addEventListener('click', function () {
             playQueueIndex(idx);
           });
@@ -2387,9 +2418,8 @@
       function playQueueIndex(idx) {
         if (idx < 0 || idx >= state.queue.length) return;
         var song = state.queue[idx];
-        clearRecoveryTimers();
+        hideErrorActionBar();
         state.lastKnownTime = 0;
-        state.error5Retries = 0;
         state.activeEmbedFallback = false;
         song._overlayShown = false;
         state.currentIndex = idx;
@@ -2406,7 +2436,6 @@
           if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.stopVideo === 'function') {
             try { state.ytPlayer.stopVideo(); } catch (e) {}
           }
-          el.ytPlayerContainer.innerHTML = '';
           el.ytPlayerContainer.style.display = 'none';
           el.localVideo.style.display = 'block';
           el.localVideo.src = song.LocalBlobUrl;
@@ -2438,20 +2467,19 @@
           el.localVideo.style.display = 'none';
           el.ytPlayerContainer.style.display = 'block';
           applyYouTubeQualityCap();
-          startYouTubeVideo(vid, { startSec: 0, forceRecreate: state.smartTvMode });
+          startYouTubeVideo(vid, { startSec: 0, forceRecreate: false });
         }
       }
 
       function stopPlayback(statusText) {
-        clearRecoveryTimers();
+        hideErrorActionBar();
         state.lastKnownTime = 0;
-        state.error5Retries = 0;
         state.activeEmbedFallback = false;
         hideTitleOverlay();
         if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.stopVideo === 'function') {
           try { state.ytPlayer.stopVideo(); } catch (e) {}
         }
-        if (state.smartTvMode || state.ytEngine === 'embed') {
+        if (state.ytEngine === 'embed') {
           destroyYtPlayerSafely();
           el.ytPlayerContainer.innerHTML = '';
         }
@@ -2503,7 +2531,6 @@
       el.localVideo.addEventListener('play', function () { el.btnPlayPause.textContent = '⏸'; });
       el.localVideo.addEventListener('pause', function () { el.btnPlayPause.textContent = '▶'; });
 
-      // 1-second progress polling (lightweight for Smart TV CPU/WebView)
       setInterval(function () {
         if (state.isSeeking || state.activeEmbedFallback) return;
         var cur = 0;
@@ -2542,7 +2569,7 @@
       el.btnPlayPause.addEventListener('click', togglePlayPause);
       el.btnStop.addEventListener('click', function () { stopPlayback('หยุดเล่นวิดีโอแล้ว'); });
       el.btnNext.addEventListener('click', function () { handleSongEnded(); });
-      el.btnReloadYt.addEventListener('click', function () { reloadCurrentYouTube(true); });
+      el.btnReloadYt.addEventListener('click', reloadCurrentYouTube);
 
       el.trkSeek.addEventListener('mousedown', function () { state.isSeeking = true; });
       el.trkSeek.addEventListener('touchstart', function () { state.isSeeking = true; }, { passive: true });
@@ -2879,7 +2906,6 @@
       window.addEventListener('keydown', function (e) {
         var key = e.key || '';
 
-        // Always allow F9 / MediaTrackNext / MediaPlayPause / MediaStop
         if (key === 'F9' || key === 'MediaTrackNext' || key === 'ChannelUp') {
           e.preventDefault();
           handleSongEnded();
@@ -2896,7 +2922,6 @@
           return;
         }
 
-        // Handle Escape / TV Back cleanly for modals & floating panels
         if (key === 'Escape') {
           if (el.modalBackdrop.classList.contains('open')) {
             el.modalBackdrop.classList.remove('open');
@@ -2918,7 +2943,6 @@
           }
         }
 
-        // Ignore single-key shortcuts while typing inside search/input fields
         if (isInputFocused()) return;
 
         var activeTag = document.activeElement ? (document.activeElement.tagName || '').toUpperCase() : '';
