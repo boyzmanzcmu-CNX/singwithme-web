@@ -511,7 +511,7 @@
       pointer-events: none;
     }
 
-    #ytPlayerContainer, #ytPlayerContainer iframe, #localVideo {
+    #ytPlayerContainer iframe, #localVideo {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -520,7 +520,13 @@
     }
 
     #ytPlayerContainer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
       display: none;
+      transform-origin: center center;
     }
 
     #localVideo {
@@ -745,6 +751,31 @@
       border-color: #6e5adc;
     }
 
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .btn-quality {
+      height: 36px;
+      border: 1px solid #393957;
+      border-radius: 5px;
+      background: #282840;
+      color: #e2e2f6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-quality:hover {
+      background: #3a3a5c;
+    }
+    .btn-quality.active {
+      background: var(--accent);
+      border-color: #8c78ff;
+      color: #ffffff;
+    }
+
     .status-badge {
       display: inline-block;
       padding: 2px 7px;
@@ -955,6 +986,19 @@
         </div>
 
         <div class="tool-card">
+          <h4>
+            <span>📺 คุมความชัด YouTube</span>
+            <span id="lblQualityCapVal" class="status-badge">อัตโนมัติ</span>
+          </h4>
+          <div class="quality-grid">
+            <button class="btn-quality active" data-quality="auto">อัตโนมัติ</button>
+            <button class="btn-quality" data-quality="720">720p</button>
+            <button class="btn-quality" data-quality="480">480p</button>
+          </div>
+          <p class="tool-note">จำกัดขนาดกรอบวิดีโอเพื่อคุมความชัดไม่ให้เกินค่าที่เลือก ช่วยลดอาการค้างและ Error 5 บนสมาร์ททีวี</p>
+        </div>
+
+        <div class="tool-card">
           <h4>📂 เปิดไฟล์จากเครื่อง</h4>
           <button id="btnOpenLocal" class="btn-full">เลือกไฟล์ MP4 / MKV / MP3 / WAV</button>
           <p class="tool-note">หรือลากไฟล์จากเครื่องมาวางบนจอวิดีโอตรงกลางได้ทันที</p>
@@ -1044,6 +1088,7 @@
         isMuted: false,
         volume: 85,
         speed: 1.0,
+        qualityCap: 'auto', // 'auto' | '720' | '480'
         vocalCut: false,
         pendingImportSongs: null,
         dragSourceIndex: null
@@ -1088,6 +1133,7 @@
         trkSpeed: document.getElementById('trkSpeed'),
         lblSpeedVal: document.getElementById('lblSpeedVal'),
         btnSpeedReset: document.getElementById('btnSpeedReset'),
+        lblQualityCapVal: document.getElementById('lblQualityCapVal'),
         apiStatusBadge: document.getElementById('apiStatusBadge'),
         apiStatusText: document.getElementById('apiStatusText'),
         fileKlsInput: document.getElementById('fileKlsInput'),
@@ -1175,6 +1221,7 @@
         btn.textContent = pinned ? '📌 ปักหมุดแล้ว (คลิกเพื่อปลด)' : '📌 ปักหมุดแผงนี้';
         panel.classList.toggle('unpinned', !pinned);
         if (pinned) panel.classList.remove('hidden-panel');
+        requestAnimationFrame(applyYouTubeQualityCap);
       }
 
       el.btnPinLeft.addEventListener('click', () => {
@@ -1251,6 +1298,106 @@
         resizingSplit = false;
       });
 
+      // === YouTube Quality Cap (Viewport Scaling Trick for 720p / 480p) ===
+      const QUALITY_STORAGE_KEY = 'singwithme_yt_quality_cap';
+      const QUALITY_CAPS = {
+        '720': { width: 1280, height: 720, ytHint: 'hd720', label: 'ไม่เกิน 720p' },
+        '480': { width: 854, height: 480, ytHint: 'large', label: 'ไม่เกิน 480p' }
+      };
+
+      function applyYouTubeQualityCap() {
+        const cap = QUALITY_CAPS[state.qualityCap];
+        const box = el.ytPlayerContainer;
+        if (!cap) {
+          box.style.left = '0';
+          box.style.top = '0';
+          box.style.width = '100%';
+          box.style.height = '100%';
+          box.style.transform = 'none';
+          return;
+        }
+
+        const rect = el.videoStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const scale = Math.max(
+          1,
+          (rect.width * dpr) / cap.width,
+          (rect.height * dpr) / cap.height
+        );
+
+        if (scale <= 1.01) {
+          box.style.left = '0';
+          box.style.top = '0';
+          box.style.width = '100%';
+          box.style.height = '100%';
+          box.style.transform = 'none';
+          return;
+        }
+
+        const innerW = Math.round(rect.width / scale);
+        const innerH = Math.round(rect.height / scale);
+        box.style.left = '50%';
+        box.style.top = '50%';
+        box.style.width = `${innerW}px`;
+        box.style.height = `${innerH}px`;
+        box.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+      }
+
+      function setYouTubeQualityCap(mode, showFeedback = true) {
+        const normalized = (mode === '720' || mode === '480') ? mode : 'auto';
+        state.qualityCap = normalized;
+
+        try {
+          localStorage.setItem(QUALITY_STORAGE_KEY, normalized);
+        } catch {}
+
+        document.querySelectorAll('.btn-quality').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.quality === normalized);
+        });
+
+        const capInfo = QUALITY_CAPS[normalized];
+        el.lblQualityCapVal.textContent = capInfo ? capInfo.label : 'อัตโนมัติ';
+
+        applyYouTubeQualityCap();
+
+        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.setPlaybackQuality === 'function') {
+          try {
+            state.ytPlayer.setPlaybackQuality(capInfo ? capInfo.ytHint : 'default');
+          } catch {}
+        }
+
+        if (showFeedback) {
+          const msg = capInfo
+            ? `คุมความชัด YouTube ${capInfo.label} (มีผลกับช่วงวิดีโอถัดไปหรือเพลงถัดไป)`
+            : 'ปรับความชัด YouTube เป็นอัตโนมัติแล้ว';
+          showToast(msg);
+        }
+      }
+
+      document.querySelectorAll('.btn-quality').forEach((btn) => {
+        btn.addEventListener('click', () => setYouTubeQualityCap(btn.dataset.quality, true));
+      });
+
+      // Restore saved quality cap
+      try {
+        const savedCap = localStorage.getItem(QUALITY_STORAGE_KEY);
+        if (savedCap === '720' || savedCap === '480' || savedCap === 'auto') {
+          setYouTubeQualityCap(savedCap, false);
+        }
+      } catch {}
+
+      window.addEventListener('resize', applyYouTubeQualityCap);
+      document.addEventListener('fullscreenchange', () => {
+        requestAnimationFrame(applyYouTubeQualityCap);
+        setTimeout(applyYouTubeQualityCap, 150);
+      });
+      if (typeof ResizeObserver === 'function') {
+        const stageObserver = new ResizeObserver(() => applyYouTubeQualityCap());
+        stageObserver.observe(el.videoStage);
+      }
+
       // === YouTube IFrame API (Fixed Race Condition & On-Demand Creation) ===
       function loadYouTubeApiScript() {
         if (window.YT && window.YT.Player) {
@@ -1323,6 +1470,10 @@
               ev.target.setVolume(state.volume);
               if (state.isMuted) ev.target.mute(); else ev.target.unMute();
               try { ev.target.setPlaybackRate(state.speed); } catch {}
+              applyYouTubeQualityCap();
+              if (QUALITY_CAPS[state.qualityCap] && typeof ev.target.setPlaybackQuality === 'function') {
+                try { ev.target.setPlaybackQuality(QUALITY_CAPS[state.qualityCap].ytHint); } catch {}
+              }
               if (state.pendingYouTubeId && state.pendingYouTubeId !== vid) {
                 const nextVid = state.pendingYouTubeId;
                 state.pendingYouTubeId = null;
@@ -1734,6 +1885,7 @@
           el.localVideo.pause();
           el.localVideo.style.display = 'none';
           el.ytPlayerContainer.style.display = 'block';
+          applyYouTubeQualityCap();
           startYouTubeVideo(vid);
         }
       }
