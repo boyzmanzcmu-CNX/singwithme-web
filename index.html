@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SingWithMe — Web Karaoke</title>
+  <title>SingWithMe — Web Karaoke (Smart TV Ready)</title>
   <style>
     :root {
       --bg-app: #0f0f18;
@@ -15,15 +15,17 @@
       --accent-hover: #6e58e0;
       --danger: #a83238;
       --danger-hover: #c53b42;
+      --focus-ring: #ffd43b;
       --text-main: #f1f1fa;
       --text-muted: #9b9bb8;
       --border: #2c2c42;
       --left-width: 390px;
-      --right-width: 310px;
+      --right-width: 320px;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -36,6 +38,18 @@
       background: var(--bg-app);
       color: var(--text-main);
       font-family: "Segoe UI", Tahoma, "Noto Sans Thai", sans-serif;
+    }
+
+    /* High-visibility Focus Ring for Smart TV Remote (D-Pad) & Keyboard */
+    button:focus,
+    input:focus,
+    .search-row:focus,
+    .queue-row:focus {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px rgba(255, 212, 59, 0.35);
+      position: relative;
+      z-index: 10;
     }
 
     #app {
@@ -106,7 +120,7 @@
     /* Pin button */
     .btn-pin {
       width: 100%;
-      height: 36px;
+      height: 38px;
       border: none;
       color: #fff;
       font-size: 13px;
@@ -120,13 +134,15 @@
       background: var(--accent);
     }
     .btn-pin:hover {
-      filter: brightness(1.1);
+      background: #464662;
+    }
+    .btn-pin.pinned:hover {
+      background: var(--accent-hover);
     }
 
     /* Search box */
     .search-bar {
       display: flex;
-      gap: 6px;
       padding: 8px;
       background: var(--bg-panel-dark);
       border-bottom: 1px solid var(--border);
@@ -135,29 +151,26 @@
 
     #txtSearch {
       flex: 1;
-      height: 36px;
+      height: 38px;
       padding: 0 12px;
+      margin-right: 6px;
       border-radius: 4px;
       border: 1px solid #3c3c55;
       background: #ffffff;
       color: #111111;
       font-size: 14px;
-      outline: none;
+      -webkit-user-select: text;
       user-select: text;
-    }
-    #txtSearch:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(90, 70, 200, 0.3);
     }
 
     #btnSearch {
-      width: 42px;
-      height: 36px;
+      width: 44px;
+      height: 38px;
       border: none;
       border-radius: 4px;
       background: var(--accent);
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -213,10 +226,13 @@
     .list-box::-webkit-scrollbar-thumb { background: #383854; border-radius: 4px; }
     .list-box::-webkit-scrollbar-thumb:hover { background: #4d4d72; }
 
-    /* Empty centered watermark text */
+    /* Empty centered watermark text (No CSS inset for old WebView compat) */
     .empty-placeholder {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -232,12 +248,12 @@
     .search-row {
       display: flex;
       align-items: center;
-      gap: 8px;
       background: var(--bg-card);
       border-radius: 4px;
       padding: 6px;
       margin-bottom: 6px;
       border: 1px solid transparent;
+      cursor: pointer;
       transition: background 0.12s, border-color 0.12s;
     }
     .search-row:hover {
@@ -248,6 +264,7 @@
     .search-thumb {
       width: 82px;
       height: 46px;
+      margin-right: 8px;
       object-fit: cover;
       border-radius: 3px;
       background: #0d0d15;
@@ -257,6 +274,7 @@
     .search-info {
       flex: 1;
       min-width: 0;
+      margin-right: 8px;
     }
 
     .search-title {
@@ -280,8 +298,8 @@
     }
 
     .btn-add-queue {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border: none;
       border-radius: 4px;
       background: var(--accent);
@@ -300,12 +318,11 @@
     .queue-row {
       display: flex;
       align-items: center;
-      gap: 8px;
       background: var(--bg-card);
       border-radius: 4px;
       padding: 8px 8px;
       margin-bottom: 5px;
-      cursor: grab;
+      cursor: pointer;
       border: 1px solid transparent;
       transition: background 0.12s, border-color 0.12s;
     }
@@ -323,11 +340,13 @@
     .queue-handle {
       color: #8f8fb0;
       font-size: 14px;
+      margin-right: 6px;
       flex-shrink: 0;
       cursor: grab;
     }
     .queue-num {
       width: 22px;
+      margin-right: 6px;
       text-align: center;
       font-size: 12.5px;
       font-weight: 700;
@@ -341,6 +360,7 @@
     .queue-title {
       flex: 1;
       min-width: 0;
+      margin-right: 6px;
       font-size: 12.5px;
       line-height: 1.3;
       color: #fff;
@@ -352,12 +372,35 @@
     .queue-actions {
       display: flex;
       align-items: center;
-      gap: 3px;
       flex-shrink: 0;
+    }
+    .queue-actions > button {
+      margin-left: 3px;
+    }
+    .queue-actions > button:first-child {
+      margin-left: 0;
+    }
+    .btn-play-queue {
+      width: 26px;
+      height: 28px;
+      border: none;
+      border-radius: 4px;
+      background: rgba(82, 255, 168, 0.16);
+      color: #6bffb8;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .btn-play-queue:hover {
+      background: rgba(82, 255, 168, 0.34);
+      color: #ffffff;
     }
     .btn-move-queue {
       width: 24px;
-      height: 26px;
+      height: 28px;
       border: none;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.1);
@@ -395,7 +438,7 @@
       background: rgba(255, 91, 105, 0.18);
     }
 
-    /* Queue Bottom Bar (Exact SingWithMe design) */
+    /* Queue Bottom Bar */
     #pnlQueueBottom {
       background: #161622;
       border-top: 1px solid var(--border);
@@ -406,7 +449,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
       padding: 8px 8px;
       min-height: 42px;
     }
@@ -414,24 +456,29 @@
     .auto-remove-label {
       display: flex;
       align-items: center;
-      gap: 6px;
       font-size: 12.5px;
       color: #fff;
       cursor: pointer;
       white-space: nowrap;
+      margin-right: 6px;
     }
     .auto-remove-label input {
       width: 15px;
       height: 15px;
-      accent-color: #2c7be5;
+      margin-right: 6px;
       cursor: pointer;
     }
 
     .manage-group {
       display: flex;
       align-items: center;
-      gap: 6px;
       flex-shrink: 0;
+    }
+    .manage-group > * {
+      margin-left: 6px;
+    }
+    .manage-group > *:first-child {
+      margin-left: 0;
     }
 
     .manage-text {
@@ -441,8 +488,8 @@
     }
 
     .btn-white-rounded {
-      height: 26px;
-      min-width: 58px;
+      height: 28px;
+      min-width: 56px;
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid #b9becd;
@@ -469,7 +516,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
     }
     #btnClearQueue:hover { background: var(--danger-hover); }
 
@@ -497,7 +543,10 @@
     #videoStage.drag-file-over::after {
       content: "วางไฟล์ MP4 / MKV / MP3 / WAV เพื่อเล่นทันที";
       position: absolute;
-      inset: 16px;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      left: 16px;
       border: 3px dashed #7b66ee;
       border-radius: 12px;
       background: rgba(20, 20, 36, 0.82);
@@ -513,7 +562,10 @@
 
     #ytPlayerContainer iframe, #localVideo {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       border: none;
@@ -537,7 +589,10 @@
 
     #lblVideoDemo {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -561,7 +616,7 @@
     #lblVideoDemo .demo-sub {
       font-size: 13.5px;
       color: var(--text-muted);
-      max-width: 480px;
+      max-width: 500px;
       line-height: 1.5;
     }
 
@@ -571,7 +626,8 @@
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(82%, 780px);
+      width: 82%;
+      max-width: 780px;
       min-height: 48px;
       padding: 10px 20px;
       background: rgba(18, 18, 30, 0.86);
@@ -595,7 +651,7 @@
 
     /* Bottom Player Control Bar */
     #pnlPlayerBar {
-      height: 78px;
+      height: 82px;
       background: #14141e;
       border-top: 1px solid var(--border);
       padding: 6px 12px 8px;
@@ -617,18 +673,23 @@
     .player-controls-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+    }
+    .player-controls-row > * {
+      margin-right: 6px;
+    }
+    .player-controls-row > *:last-child {
+      margin-right: 0;
     }
 
     .btn-player {
-      height: 34px;
-      min-width: 38px;
+      height: 36px;
+      min-width: 40px;
       padding: 0 10px;
       border: none;
       border-radius: 4px;
       background: #2d2d41;
       color: #fff;
-      font-size: 14px;
+      font-size: 15px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -648,14 +709,12 @@
 
     #trkSeek {
       flex: 1;
-      accent-color: #4c8dff;
       cursor: pointer;
       min-width: 80px;
     }
 
     #trkVolume {
       width: 86px;
-      accent-color: #6e58e0;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -667,7 +726,6 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
     .tool-card {
@@ -675,6 +733,10 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .tool-card:last-child {
+      margin-bottom: 0;
     }
 
     .tool-card h4 {
@@ -690,12 +752,12 @@
       font-size: 11.5px;
       color: var(--text-muted);
       line-height: 1.45;
-      margin: 4px 0 0;
+      margin: 6px 0 0;
     }
 
     .btn-full {
       width: 100%;
-      height: 34px;
+      height: 36px;
       border: none;
       border-radius: 5px;
       background: var(--accent);
@@ -706,9 +768,23 @@
     }
     .btn-full:hover { background: var(--accent-hover); }
 
-    .btn-toggle {
+    .btn-secondary-full {
       width: 100%;
       height: 36px;
+      margin-top: 6px;
+      border: 1px solid #4d4d70;
+      border-radius: 5px;
+      background: #2b2b45;
+      color: #f0f0ff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary-full:hover { background: #3b3b5f; }
+
+    .btn-toggle {
+      width: 100%;
+      height: 38px;
       border: 1px solid #444466;
       border-radius: 5px;
       background: #282840;
@@ -725,20 +801,21 @@
     .speed-row {
       display: flex;
       align-items: center;
-      gap: 8px;
     }
     .speed-row input[type="range"] {
       flex: 1;
-      accent-color: #6e58e0;
+      margin-right: 8px;
     }
 
     .sfx-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      margin: -3px;
     }
     .btn-sfx {
+      width: calc(33.333% - 6px);
       height: 38px;
+      margin: 3px;
       border: 1px solid #393957;
       border-radius: 5px;
       background: #2a2a42;
@@ -751,13 +828,37 @@
       border-color: #6e5adc;
     }
 
+    .mode-grid {
+      display: flex;
+      margin: -3px;
+    }
+    .btn-mode {
+      flex: 1;
+      height: 36px;
+      margin: 3px;
+      border: 1px solid #393957;
+      border-radius: 5px;
+      background: #282840;
+      color: #e2e2f6;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mode:hover { background: #3a3a5c; }
+    .btn-mode.active {
+      background: var(--accent);
+      border-color: #8c78ff;
+      color: #ffffff;
+    }
+
     .quality-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      display: flex;
+      margin: -3px;
     }
     .btn-quality {
+      flex: 1;
       height: 36px;
+      margin: 3px;
       border: 1px solid #393957;
       border-radius: 5px;
       background: #282840;
@@ -767,9 +868,7 @@
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    .btn-quality:hover {
-      background: #3a3a5c;
-    }
+    .btn-quality:hover { background: #3a3a5c; }
     .btn-quality.active {
       background: var(--accent);
       border-color: #8c78ff;
@@ -790,10 +889,13 @@
       color: #ffe0a3;
     }
 
-    /* Custom Modal for .kls Import choice */
+    /* Custom Modal for .kls Import & Save */
     #modalBackdrop, #saveModalBackdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
@@ -805,36 +907,33 @@
     .modal-input-row {
       display: flex;
       align-items: center;
-      gap: 6px;
       margin-bottom: 16px;
     }
     .modal-input {
       flex: 1;
-      height: 36px;
+      height: 38px;
       padding: 0 10px;
+      margin-right: 6px;
       border-radius: 5px;
       border: 1px solid #55557a;
       background: #12121e;
       color: #ffffff;
       font-size: 14px;
-      outline: none;
+      -webkit-user-select: text;
       user-select: text;
-    }
-    .modal-input:focus {
-      border-color: #7c68ea;
-      box-shadow: 0 0 0 2px rgba(110, 88, 224, 0.3);
     }
     .modal-ext-badge {
       font-size: 13px;
       font-weight: 700;
       color: #b7b7d8;
       background: #2a2a42;
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 5px;
     }
 
     .modal-box {
-      width: min(400px, 92vw);
+      width: 92vw;
+      max-width: 400px;
       background: #1d1d2d;
       border: 1px solid #454566;
       border-radius: 8px;
@@ -854,11 +953,14 @@
     .modal-actions {
       display: flex;
       justify-content: flex-end;
-      gap: 8px;
       flex-wrap: wrap;
     }
+    .modal-actions > button {
+      margin-left: 8px;
+      margin-top: 6px;
+    }
     .modal-btn {
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 5px;
       border: none;
       font-size: 13px;
@@ -872,12 +974,13 @@
     /* Toast message */
     #toast {
       position: fixed;
-      bottom: 92px;
+      bottom: 94px;
       right: 18px;
-      background: rgba(24, 24, 38, 0.94);
+      max-width: 82vw;
+      background: rgba(24, 24, 38, 0.95);
       border: 1px solid #6e5adc;
       color: #fff;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 6px;
       font-size: 13px;
       z-index: 120;
@@ -947,7 +1050,7 @@
           <div class="demo-title">SingWithMe — Web Karaoke</div>
           <div class="demo-sub">
             พิมพ์ชื่อเพลงในช่องค้นหาด้านซ้ายแล้วกด Enter เพื่อเพิ่มเข้าคิว<br />
-            หรือกดปุ่ม <b>นำเข้า</b> เพื่อเปิดไฟล์รายการเพลง <b>.kls</b> ที่บันทึกจากคอมพิวเตอร์
+            กดที่รายการเพลงหรือปุ่ม <b>▶</b> เพื่อเล่นทันที (รองรับรีโมต Smart TV และไฟล์ <b>.kls</b>)
           </div>
         </div>
 
@@ -961,11 +1064,12 @@
           <button id="btnPlayPause" class="btn-player" title="เล่น / พัก">▶</button>
           <button id="btnStop" class="btn-player" title="หยุด">⏹</button>
           <button id="btnNext" class="btn-player" title="เพลงถัดไป (F9)">⏭</button>
+          <button id="btnReloadYt" class="btn-player" title="รีโหลดตัวเล่นต่อจากวินาทีเดิม (แก้ Error 5)">🔄</button>
           <div id="lblTime">00:00 / 00:00</div>
           <input id="trkSeek" type="range" min="0" max="1000" value="0" />
-          <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง">🔊</button>
+          <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง (M)">🔊</button>
           <input id="trkVolume" type="range" min="0" max="100" value="85" />
-          <button id="btnFullscreen" class="btn-player" title="เต็มจอ">⛶</button>
+          <button id="btnFullscreen" class="btn-player" title="เต็มจอ (F)">⛶</button>
           <button id="btnToggleRight" class="btn-player" title="แผงเครื่องมือขวา">🎛</button>
         </div>
       </div>
@@ -977,12 +1081,24 @@
       <div class="right-content">
         <div class="tool-card">
           <h4>
-            <span>ระบบค้นหา (Vercel API)</span>
-            <span id="apiStatusBadge" class="status-badge">พร้อมใช้งาน</span>
+            <span>📺 โหมดสมาร์ททีวี (แก้ Error 5)</span>
+            <span id="lblTvModeVal" class="status-badge">ปิด</span>
           </h4>
-          <p class="tool-note" id="apiStatusText">
-            เชื่อมต่อ <code>/api/search</code> อัตโนมัติ ไม่ต้องใช้ YouTube API Key
-          </p>
+          <button id="btnSmartTvMode" class="btn-toggle">โหมดทีวี: ปิด — คลิกเพื่อเปิด</button>
+          <p class="tool-note">รีเซ็ตตัวถอดรหัสภาพทุกเพลงและเลี่ยง CSS Scale เพื่อลด Error 5 บน Android TV / TV Bro / BrowseHere</p>
+        </div>
+
+        <div class="tool-card">
+          <h4>
+            <span>🎬 โหมดตัวเล่น YouTube</span>
+            <span id="lblEngineVal" class="status-badge">API</span>
+          </h4>
+          <div class="mode-grid">
+            <button class="btn-mode active" data-engine="api">API (รันคิวออโต้)</button>
+            <button class="btn-mode" data-engine="embed">Embed ตรง (ทีวีเก่า)</button>
+          </div>
+          <button id="btnOpenExternalYt" class="btn-secondary-full">↗ เปิดเพลงนี้ในแอป YouTube / SmartTube</button>
+          <p class="tool-note">หากขึ้น Error 5 ตลอด ให้สลับเป็น "Embed ตรง" (กด ⏭ เองเมื่อจบเพลง) หรือกดเปิดในแอป YouTube ของทีวี</p>
         </div>
 
         <div class="tool-card">
@@ -995,7 +1111,17 @@
             <button class="btn-quality" data-quality="720">720p</button>
             <button class="btn-quality" data-quality="480">480p</button>
           </div>
-          <p class="tool-note">จำกัดขนาดกรอบวิดีโอเพื่อคุมความชัดไม่ให้เกินค่าที่เลือก ช่วยลดอาการค้างและ Error 5 บนสมาร์ททีวี</p>
+          <p class="tool-note">บนสมาร์ททีวีแนะนำตั้ง "อัตโนมัติ" หากเกิด Error 5 เพราะบางรุ่นไม่รองรับการย่อขยายกรอบวิดีโอ</p>
+        </div>
+
+        <div class="tool-card">
+          <h4>
+            <span>ระบบค้นหา (Vercel API)</span>
+            <span id="apiStatusBadge" class="status-badge">พร้อมใช้งาน</span>
+          </h4>
+          <p class="tool-note" id="apiStatusText">
+            เชื่อมต่อ <code>/api/search</code> อัตโนมัติ ไม่ต้องใช้ YouTube API Key
+          </p>
         </div>
 
         <div class="tool-card">
@@ -1022,7 +1148,7 @@
         </div>
 
         <div class="tool-card">
-          <h4>🎉 เอฟเฟกต์เสียงเชียร์</h4>
+          <h4>🎉 เอฟเฟกต์เสียงเชียร์ (คีย์ 1–6)</h4>
           <div class="sfx-grid">
             <button class="btn-sfx" data-sfx="clap">👏 ปรบมือ</button>
             <button class="btn-sfx" data-sfx="cheer">🎉 เฮ!</button>
@@ -1053,7 +1179,7 @@
     </div>
   </div>
 
-  <!-- Save .kls Modal (Fallback when browser doesn't support native Save As picker) -->
+  <!-- Save .kls Modal -->
   <div id="saveModalBackdrop">
     <div class="modal-box">
       <h3>บันทึกรายการเพลง (.kls)</h3>
@@ -1072,11 +1198,26 @@
   <div id="toast"></div>
 
   <script>
-    (() => {
+    (function () {
+      'use strict';
+
+      // Detect Smart TV / Android TV browsers (TV Bro, BrowseHere, Mi Box, TCL, Fire TV, etc.)
+      function detectSmartTv() {
+        var ua = (navigator.userAgent || '').toLowerCase();
+        return /android tv|googletv|smart-tv|smarttv|aftt|aftm|aftb|afts|mibox|mitv|tcl|bravia|tv bro|browsehere|crkey|web0s|tizen|viera|netcast/.test(ua);
+      }
+
+      var TV_MODE_KEY = 'singwithme_smart_tv_mode';
+      var ENGINE_KEY = 'singwithme_yt_engine';
+      var QUALITY_STORAGE_KEY = 'singwithme_yt_quality_cap';
+
       // === State ===
-      const state = {
+      var state = {
         isLeftPinned: true,
         isRightPinned: false,
+        smartTvMode: detectSmartTv(),
+        ytEngine: 'api', // 'api' | 'embed'
+        activeEmbedFallback: false,
         queue: [],
         currentIndex: -1,
         mode: 'none', // 'youtube' | 'local' | 'none'
@@ -1084,6 +1225,12 @@
         ytReady: false,
         ytPlayer: null,
         pendingYouTubeId: null,
+        pendingStartSec: 0,
+        lastKnownTime: 0,
+        error5Retries: 0,
+        useNoCookieHost: false,
+        recoveryTimer: null,
+        stablePlayTimer: null,
         isSeeking: false,
         isMuted: false,
         volume: 85,
@@ -1095,7 +1242,7 @@
       };
 
       // === Elements ===
-      const el = {
+      var el = {
         sensorLeft: document.getElementById('sensorLeft'),
         sensorRight: document.getElementById('sensorRight'),
         pnlLeft: document.getElementById('pnlLeft'),
@@ -1123,11 +1270,16 @@
         btnPlayPause: document.getElementById('btnPlayPause'),
         btnStop: document.getElementById('btnStop'),
         btnNext: document.getElementById('btnNext'),
+        btnReloadYt: document.getElementById('btnReloadYt'),
         lblTime: document.getElementById('lblTime'),
         trkSeek: document.getElementById('trkSeek'),
         btnMute: document.getElementById('btnMute'),
         trkVolume: document.getElementById('trkVolume'),
         btnFullscreen: document.getElementById('btnFullscreen'),
+        btnSmartTvMode: document.getElementById('btnSmartTvMode'),
+        lblTvModeVal: document.getElementById('lblTvModeVal'),
+        lblEngineVal: document.getElementById('lblEngineVal'),
+        btnOpenExternalYt: document.getElementById('btnOpenExternalYt'),
         btnOpenLocal: document.getElementById('btnOpenLocal'),
         btnVocalCut: document.getElementById('btnVocalCut'),
         trkSpeed: document.getElementById('trkSpeed'),
@@ -1158,32 +1310,41 @@
       }
 
       // === Helpers ===
-      let toastTimer = null;
+      var toastTimer = null;
       function showToast(msg) {
         el.toast.textContent = msg;
         el.toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2600);
+        toastTimer = setTimeout(function () {
+          el.toast.classList.remove('show');
+        }, 3000);
       }
+
+      // Safe runtime error display for TV browsers without DevTools
+      window.addEventListener('error', function (ev) {
+        if (ev && ev.message) {
+          showToast('ข้อผิดพลาดหน้าเว็บ: ' + ev.message);
+        }
+      });
 
       function formatTime(sec) {
         if (!Number.isFinite(sec) || sec < 0) sec = 0;
-        const total = Math.floor(sec);
-        const h = Math.floor(total / 3600);
-        const m = Math.floor((total % 3600) / 60);
-        const s = total % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+        var total = Math.floor(sec);
+        var h = Math.floor(total / 3600);
+        var m = Math.floor((total % 3600) / 60);
+        var s = total % 60;
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return h > 0 ? (pad(h) + ':' + pad(m) + ':' + pad(s)) : (pad(m) + ':' + pad(s));
       }
 
       function extractVideoId(input) {
-        const s = (input || '').trim();
-        const patterns = [
+        var s = String(input || '').trim();
+        var patterns = [
           /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
           /^([A-Za-z0-9_-]{11})$/
         ];
-        for (const re of patterns) {
-          const m = s.match(re);
+        for (var i = 0; i < patterns.length; i++) {
+          var m = s.match(patterns[i]);
           if (m) return m[1];
         }
         return null;
@@ -1197,13 +1358,42 @@
           .replace(/"/g, '&quot;');
       }
 
+      function readFileAsText(file) {
+        if (file && typeof file.text === 'function') {
+          return file.text();
+        }
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result || '')); };
+          reader.onerror = function () { reject(new Error('อ่านไฟล์ไม่สำเร็จ')); };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      function isInputFocused() {
+        var active = document.activeElement;
+        if (!active) return false;
+        var tag = (active.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      }
+
+      function scrollFocusedIntoView(node) {
+        if (node && typeof node.scrollIntoView === 'function') {
+          try {
+            node.scrollIntoView({ block: 'nearest' });
+          } catch (e) {
+            try { node.scrollIntoView(false); } catch (e2) {}
+          }
+        }
+      }
+
       // === 5-Second Auto-Fade Title Overlay ===
-      let overlayTimer = null;
+      var overlayTimer = null;
       function showTitleOverlay(title) {
         clearTimeout(overlayTimer);
-        el.titleOverlay.textContent = `🎵  ${title}`;
+        el.titleOverlay.textContent = '🎵  ' + title;
         el.titleOverlay.classList.add('show');
-        overlayTimer = setTimeout(() => {
+        overlayTimer = setTimeout(function () {
           el.titleOverlay.classList.remove('show');
         }, 5000);
       }
@@ -1213,8 +1403,8 @@
       }
 
       // === Auto-Hide & Pin Panels ===
-      let leftCloseTimer = null;
-      let rightCloseTimer = null;
+      var leftCloseTimer = null;
+      var rightCloseTimer = null;
 
       function applyPinUI(panel, btn, pinned) {
         btn.classList.toggle('pinned', pinned);
@@ -1224,33 +1414,39 @@
         requestAnimationFrame(applyYouTubeQualityCap);
       }
 
-      el.btnPinLeft.addEventListener('click', () => {
+      el.btnPinLeft.addEventListener('click', function () {
         state.isLeftPinned = !state.isLeftPinned;
         applyPinUI(el.pnlLeft, el.btnPinLeft, state.isLeftPinned);
       });
 
-      el.btnPinRight.addEventListener('click', () => {
+      el.btnPinRight.addEventListener('click', function () {
         state.isRightPinned = !state.isRightPinned;
         applyPinUI(el.pnlRight, el.btnPinRight, state.isRightPinned);
       });
 
-      el.btnToggleLeft.addEventListener('click', () => {
+      el.btnToggleLeft.addEventListener('click', function () {
         if (state.isLeftPinned) {
           state.isLeftPinned = false;
           applyPinUI(el.pnlLeft, el.btnPinLeft, false);
           el.pnlLeft.classList.add('hidden-panel');
         } else {
           el.pnlLeft.classList.toggle('hidden-panel');
+          if (!el.pnlLeft.classList.contains('hidden-panel')) {
+            setTimeout(function () { el.txtSearch.focus(); }, 60);
+          }
         }
       });
 
-      el.btnToggleRight.addEventListener('click', () => {
+      el.btnToggleRight.addEventListener('click', function () {
         if (state.isRightPinned) {
           state.isRightPinned = false;
           applyPinUI(el.pnlRight, el.btnPinRight, false);
           el.pnlRight.classList.add('hidden-panel');
         } else {
           el.pnlRight.classList.toggle('hidden-panel');
+          if (!el.pnlRight.classList.contains('hidden-panel')) {
+            setTimeout(function () { el.btnSmartTvMode.focus(); }, 60);
+          }
         }
       });
 
@@ -1261,7 +1457,9 @@
       function scheduleCloseLeft() {
         clearTimeout(leftCloseTimer);
         if (!state.isLeftPinned && document.activeElement !== el.txtSearch) {
-          leftCloseTimer = setTimeout(() => el.pnlLeft.classList.add('hidden-panel'), 450);
+          leftCloseTimer = setTimeout(function () {
+            el.pnlLeft.classList.add('hidden-panel');
+          }, 450);
         }
       }
       el.sensorLeft.addEventListener('mouseenter', openLeftPanel);
@@ -1275,7 +1473,9 @@
       function scheduleCloseRight() {
         clearTimeout(rightCloseTimer);
         if (!state.isRightPinned) {
-          rightCloseTimer = setTimeout(() => el.pnlRight.classList.add('hidden-panel'), 450);
+          rightCloseTimer = setTimeout(function () {
+            el.pnlRight.classList.add('hidden-panel');
+          }, 450);
         }
       }
       el.sensorRight.addEventListener('mouseenter', openRightPanel);
@@ -1283,32 +1483,114 @@
       el.pnlRight.addEventListener('mouseleave', scheduleCloseRight);
 
       // === Split Resizer (Search / Queue) ===
-      let resizingSplit = false;
-      el.splitResizer.addEventListener('mousedown', (e) => {
+      var resizingSplit = false;
+      el.splitResizer.addEventListener('mousedown', function (e) {
         resizingSplit = true;
         e.preventDefault();
       });
-      window.addEventListener('mousemove', (e) => {
+      window.addEventListener('mousemove', function (e) {
         if (!resizingSplit) return;
-        const rect = el.splitLeft.getBoundingClientRect();
-        const pct = Math.min(80, Math.max(20, ((e.clientY - rect.top) / rect.height) * 100));
-        el.flpSearch.style.height = `${pct}%`;
+        var rect = el.splitLeft.getBoundingClientRect();
+        var pct = Math.min(80, Math.max(20, ((e.clientY - rect.top) / rect.height) * 100));
+        el.flpSearch.style.height = pct + '%';
       });
-      window.addEventListener('mouseup', () => {
+      window.addEventListener('mouseup', function () {
         resizingSplit = false;
       });
 
+      // === Smart TV Mode & YouTube Engine Controls ===
+      function applySmartTvModeUI(showFeedback) {
+        el.btnSmartTvMode.classList.toggle('active', state.smartTvMode);
+        el.btnSmartTvMode.textContent = state.smartTvMode
+          ? 'โหมดทีวี: เปิดอยู่ (ลด Error 5)'
+          : 'โหมดทีวี: ปิด — คลิกเพื่อเปิด';
+        el.lblTvModeVal.textContent = state.smartTvMode ? 'เปิดอยู่' : 'ปิด';
+        el.lblTvModeVal.classList.toggle('warn', !state.smartTvMode);
+
+        // When Smart TV Mode is ON, reset CSS scaling to prevent WebView SurfaceView corruption
+        if (state.smartTvMode && state.qualityCap !== 'auto') {
+          setYouTubeQualityCap('auto', false);
+        } else {
+          applyYouTubeQualityCap();
+        }
+        renderQueue();
+
+        if (showFeedback) {
+          showToast(state.smartTvMode
+            ? 'เปิดโหมดสมาร์ททีวีแล้ว (รีเซ็ตตัวถอดรหัสทุกเพลงและปิด CSS Scale)'
+            : 'ปิดโหมดสมาร์ททีวีแล้ว');
+        }
+      }
+
+      el.btnSmartTvMode.addEventListener('click', function () {
+        state.smartTvMode = !state.smartTvMode;
+        try {
+          localStorage.setItem(TV_MODE_KEY, state.smartTvMode ? '1' : '0');
+        } catch (e) {}
+        applySmartTvModeUI(true);
+      });
+
+      function setYouTubeEngine(engine, showFeedback) {
+        state.ytEngine = engine === 'embed' ? 'embed' : 'api';
+        try {
+          localStorage.setItem(ENGINE_KEY, state.ytEngine);
+        } catch (e) {}
+
+        var btns = document.querySelectorAll('.btn-mode');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-engine') === state.ytEngine);
+        }
+        el.lblEngineVal.textContent = state.ytEngine === 'embed' ? 'Embed ตรง' : 'API';
+        el.lblEngineVal.classList.toggle('warn', state.ytEngine === 'embed');
+
+        if (showFeedback) {
+          showToast(state.ytEngine === 'embed'
+            ? 'เปลี่ยนเป็นโหมด Embed ตรง (ลด Error 5 บนทีวีเก่า — กด ⏭ เพื่อข้ามเพลง)'
+            : 'เปลี่ยนเป็นโหมด API (รันคิวต่อเพลงอัตโนมัติ)');
+          if (state.mode === 'youtube' && state.currentIndex >= 0 && state.currentIndex < state.queue.length) {
+            reloadCurrentYouTube(false);
+          }
+        }
+      }
+
+      var modeBtns = document.querySelectorAll('.btn-mode');
+      for (var mi = 0; mi < modeBtns.length; mi++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setYouTubeEngine(btn.getAttribute('data-engine'), true);
+          });
+        })(modeBtns[mi]);
+      }
+
+      el.btnOpenExternalYt.addEventListener('click', function () {
+        if (state.currentIndex < 0 || state.currentIndex >= state.queue.length) {
+          showToast('ยังไม่มีเพลง YouTube ที่กำลังเล่น');
+          return;
+        }
+        var song = state.queue[state.currentIndex];
+        var vid = song.VideoId || extractVideoId(song.VideoUrl);
+        if (!vid) {
+          showToast('เพลงนี้ไม่ใช่คลิปจาก YouTube');
+          return;
+        }
+        var url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid);
+        var win = window.open(url, '_blank');
+        if (!win) {
+          window.location.href = url;
+        }
+      });
+
       // === YouTube Quality Cap (Viewport Scaling Trick for 720p / 480p) ===
-      const QUALITY_STORAGE_KEY = 'singwithme_yt_quality_cap';
-      const QUALITY_CAPS = {
+      var QUALITY_CAPS = {
         '720': { width: 1280, height: 720, ytHint: 'hd720', label: 'ไม่เกิน 720p' },
         '480': { width: 854, height: 480, ytHint: 'large', label: 'ไม่เกิน 480p' }
       };
 
       function applyYouTubeQualityCap() {
-        const cap = QUALITY_CAPS[state.qualityCap];
-        const box = el.ytPlayerContainer;
-        if (!cap) {
+        var cap = QUALITY_CAPS[state.qualityCap];
+        var box = el.ytPlayerContainer;
+        // Never apply CSS transform scale in Smart TV Mode or Embed mode (breaks Android WebView hardware video layer)
+        if (!cap || state.smartTvMode || state.activeEmbedFallback || state.ytEngine === 'embed') {
           box.style.left = '0';
           box.style.top = '0';
           box.style.width = '100%';
@@ -1317,11 +1599,11 @@
           return;
         }
 
-        const rect = el.videoStage.getBoundingClientRect();
+        var rect = el.videoStage.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
-        const dpr = Math.max(1, window.devicePixelRatio || 1);
-        const scale = Math.max(
+        var dpr = Math.max(1, window.devicePixelRatio || 1);
+        var scale = Math.max(
           1,
           (rect.width * dpr) / cap.width,
           (rect.height * dpr) / cap.height
@@ -1336,211 +1618,413 @@
           return;
         }
 
-        const innerW = Math.round(rect.width / scale);
-        const innerH = Math.round(rect.height / scale);
+        var innerW = Math.round(rect.width / scale);
+        var innerH = Math.round(rect.height / scale);
         box.style.left = '50%';
         box.style.top = '50%';
-        box.style.width = `${innerW}px`;
-        box.style.height = `${innerH}px`;
-        box.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+        box.style.width = innerW + 'px';
+        box.style.height = innerH + 'px';
+        box.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
       }
 
-      function setYouTubeQualityCap(mode, showFeedback = true) {
-        const normalized = (mode === '720' || mode === '480') ? mode : 'auto';
+      function setYouTubeQualityCap(mode, showFeedback) {
+        var normalized = (mode === '720' || mode === '480') ? mode : 'auto';
         state.qualityCap = normalized;
 
         try {
           localStorage.setItem(QUALITY_STORAGE_KEY, normalized);
-        } catch {}
+        } catch (e) {}
 
-        document.querySelectorAll('.btn-quality').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.quality === normalized);
-        });
+        var qBtns = document.querySelectorAll('.btn-quality');
+        for (var i = 0; i < qBtns.length; i++) {
+          qBtns[i].classList.toggle('active', qBtns[i].getAttribute('data-quality') === normalized);
+        }
 
-        const capInfo = QUALITY_CAPS[normalized];
+        var capInfo = QUALITY_CAPS[normalized];
         el.lblQualityCapVal.textContent = capInfo ? capInfo.label : 'อัตโนมัติ';
+
+        if (capInfo && state.smartTvMode && showFeedback) {
+          showToast('หมายเหตุ: ขณะเปิดโหมดทีวี ระบบจะไม่ย่อกรอบวิดีโอเพื่อกัน Error 5');
+        }
 
         applyYouTubeQualityCap();
 
-        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.setPlaybackQuality === 'function') {
+        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer && typeof state.ytPlayer.setPlaybackQuality === 'function') {
           try {
             state.ytPlayer.setPlaybackQuality(capInfo ? capInfo.ytHint : 'default');
-          } catch {}
+          } catch (e) {}
         }
 
-        if (showFeedback) {
-          const msg = capInfo
-            ? `คุมความชัด YouTube ${capInfo.label} (มีผลกับช่วงวิดีโอถัดไปหรือเพลงถัดไป)`
+        if (showFeedback && !(capInfo && state.smartTvMode)) {
+          var msg = capInfo
+            ? ('คุมความชัด YouTube ' + capInfo.label + ' (มีผลกับช่วงวิดีโอถัดไปหรือเพลงถัดไป)')
             : 'ปรับความชัด YouTube เป็นอัตโนมัติแล้ว';
           showToast(msg);
         }
       }
 
-      document.querySelectorAll('.btn-quality').forEach((btn) => {
-        btn.addEventListener('click', () => setYouTubeQualityCap(btn.dataset.quality, true));
-      });
+      var qualityBtns = document.querySelectorAll('.btn-quality');
+      for (var qi = 0; qi < qualityBtns.length; qi++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setYouTubeQualityCap(btn.getAttribute('data-quality'), true);
+          });
+        })(qualityBtns[qi]);
+      }
 
-      // Restore saved quality cap
+      // Restore saved Smart TV / Engine / Quality preferences
       try {
-        const savedCap = localStorage.getItem(QUALITY_STORAGE_KEY);
+        var savedTv = localStorage.getItem(TV_MODE_KEY);
+        if (savedTv === '1' || savedTv === '0') {
+          state.smartTvMode = savedTv === '1';
+        }
+        var savedEngine = localStorage.getItem(ENGINE_KEY);
+        if (savedEngine === 'api' || savedEngine === 'embed') {
+          setYouTubeEngine(savedEngine, false);
+        }
+        var savedCap = localStorage.getItem(QUALITY_STORAGE_KEY);
         if (savedCap === '720' || savedCap === '480' || savedCap === 'auto') {
           setYouTubeQualityCap(savedCap, false);
         }
-      } catch {}
+      } catch (e) {}
+      applySmartTvModeUI(false);
 
       window.addEventListener('resize', applyYouTubeQualityCap);
-      document.addEventListener('fullscreenchange', () => {
+      document.addEventListener('fullscreenchange', function () {
+        requestAnimationFrame(applyYouTubeQualityCap);
+        setTimeout(applyYouTubeQualityCap, 150);
+      });
+      document.addEventListener('webkitfullscreenchange', function () {
         requestAnimationFrame(applyYouTubeQualityCap);
         setTimeout(applyYouTubeQualityCap, 150);
       });
       if (typeof ResizeObserver === 'function') {
-        const stageObserver = new ResizeObserver(() => applyYouTubeQualityCap());
+        var stageObserver = new ResizeObserver(function () { applyYouTubeQualityCap(); });
         stageObserver.observe(el.videoStage);
       }
 
-      // === YouTube IFrame API (Fixed Race Condition & On-Demand Creation) ===
+      // === YouTube IFrame API & Direct Embed Fallback ===
       function loadYouTubeApiScript() {
         if (window.YT && window.YT.Player) {
           state.ytApiReady = true;
           return;
         }
         if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-          const tag = document.createElement('script');
+          var tag = document.createElement('script');
           tag.src = 'https://www.youtube.com/iframe_api';
           tag.async = true;
           document.head.appendChild(tag);
         }
       }
 
-      window.onYouTubeIframeAPIReady = () => {
+      function clearRecoveryTimers() {
+        clearTimeout(state.recoveryTimer);
+        state.recoveryTimer = null;
+        clearTimeout(state.stablePlayTimer);
+        state.stablePlayTimer = null;
+      }
+
+      function destroyYtPlayerSafely() {
+        if (state.ytPlayer && typeof state.ytPlayer.destroy === 'function') {
+          try { state.ytPlayer.destroy(); } catch (e) {}
+        }
+        state.ytPlayer = null;
+        state.ytReady = false;
+      }
+
+      function startDirectYouTubeEmbed(vid, startSec, useNoCookie) {
+        clearRecoveryTimers();
+        destroyYtPlayerSafely();
+        state.activeEmbedFallback = true;
+        applyYouTubeQualityCap();
+
+        var host = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+        var params = [
+          'autoplay=1',
+          'playsinline=1',
+          'rel=0',
+          'fs=1',
+          'iv_load_policy=3',
+          'modestbranding=1'
+        ];
+        if (startSec > 0) {
+          params.push('start=' + startSec);
+        }
+        var src = host + '/embed/' + encodeURIComponent(vid) + '?' + params.join('&');
+
+        el.ytPlayerContainer.innerHTML = '';
+        var iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        el.ytPlayerContainer.appendChild(iframe);
+
+        el.btnPlayPause.textContent = '⏸';
+        var current = state.queue[state.currentIndex];
+        if (current) {
+          el.lblNowPlaying.textContent = '▶ [โหมด Embed ตรง] ' + current.Title + ' (กด ⏭ เมื่อจบเพลง)';
+          if (!current._overlayShown) {
+            current._overlayShown = true;
+            showTitleOverlay(current.Title);
+          }
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
         state.ytApiReady = true;
         if (state.pendingYouTubeId) {
-          const vid = state.pendingYouTubeId;
+          var vid = state.pendingYouTubeId;
+          var startSec = state.pendingStartSec || 0;
           state.pendingYouTubeId = null;
-          startYouTubeVideo(vid);
+          state.pendingStartSec = 0;
+          startYouTubeVideo(vid, { startSec: startSec, forceRecreate: true });
         }
       };
 
-      function startYouTubeVideo(vid) {
+      function startYouTubeVideo(vid, options) {
+        options = options || {};
+        var startSec = Math.max(0, Math.floor(Number(options.startSec) || 0));
+        var forceRecreate = Boolean(options.forceRecreate) || state.smartTvMode;
+        var useNoCookie = (typeof options.useNoCookie === 'boolean') ? options.useNoCookie : state.useNoCookieHost;
+
+        clearRecoveryTimers();
+
+        // Direct Embed mode bypasses YT JS API completely (best for problematic Smart TV WebViews)
+        if (state.ytEngine === 'embed' || options.directEmbed) {
+          startDirectYouTubeEmbed(vid, startSec, useNoCookie);
+          return;
+        }
+
+        state.activeEmbedFallback = false;
+
         if (window.YT && window.YT.Player) {
           state.ytApiReady = true;
         }
         if (!state.ytApiReady) {
           state.pendingYouTubeId = vid;
+          state.pendingStartSec = startSec;
           loadYouTubeApiScript();
           return;
         }
 
-        // Reuse existing ready player
-        if (state.ytPlayer && state.ytReady && typeof state.ytPlayer.loadVideoById === 'function') {
-          state.ytPlayer.loadVideoById({ videoId: vid });
-          try { state.ytPlayer.setPlaybackRate(state.speed); } catch {}
-          state.ytPlayer.setVolume(state.volume);
-          if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
+        // Reuse existing ready player on desktop (on Smart TV we cleanly recreate to free MediaCodec memory)
+        if (!forceRecreate && state.ytPlayer && state.ytReady && typeof state.ytPlayer.loadVideoById === 'function') {
+          state.ytPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
+          if (state.speed !== 1.0) {
+            try { state.ytPlayer.setPlaybackRate(state.speed); } catch (e) {}
+          }
+          try {
+            state.ytPlayer.setVolume(state.volume);
+            if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
+          } catch (e) {}
           return;
         }
 
         // Clean recreate with target videoId
-        if (state.ytPlayer && typeof state.ytPlayer.destroy === 'function') {
-          try { state.ytPlayer.destroy(); } catch {}
-        }
-        state.ytPlayer = null;
-        state.ytReady = false;
+        destroyYtPlayerSafely();
         el.ytPlayerContainer.innerHTML = '<div id="ytPlayerMount"></div>';
 
-        const playerVars = {
+        var playerVars = {
           autoplay: 1,
           rel: 0,
+          fs: 1,
+          iv_load_policy: 3,
+          cc_load_policy: 0,
           modestbranding: 1,
           playsinline: 1,
           enablejsapi: 1
         };
+        if (startSec > 0) {
+          playerVars.start = startSec;
+        }
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
           playerVars.origin = window.location.origin;
         }
 
-        state.ytPlayer = new YT.Player('ytPlayerMount', {
+        var playerConfig = {
           width: '100%',
           height: '100%',
           videoId: vid,
-          playerVars,
+          playerVars: playerVars,
           events: {
-            onReady: (ev) => {
+            onReady: function (ev) {
               state.ytReady = true;
-              ev.target.setVolume(state.volume);
-              if (state.isMuted) ev.target.mute(); else ev.target.unMute();
-              try { ev.target.setPlaybackRate(state.speed); } catch {}
+              try {
+                ev.target.setVolume(state.volume);
+                if (state.isMuted) ev.target.mute(); else ev.target.unMute();
+              } catch (e) {}
+              // Only touch playbackRate if user changed it (calling setPlaybackRate(1) can trigger Error 5 on TV WebView)
+              if (state.speed !== 1.0) {
+                try { ev.target.setPlaybackRate(state.speed); } catch (e) {}
+              }
               applyYouTubeQualityCap();
-              if (QUALITY_CAPS[state.qualityCap] && typeof ev.target.setPlaybackQuality === 'function') {
-                try { ev.target.setPlaybackQuality(QUALITY_CAPS[state.qualityCap].ytHint); } catch {}
+              if (!state.smartTvMode && QUALITY_CAPS[state.qualityCap] && typeof ev.target.setPlaybackQuality === 'function') {
+                try { ev.target.setPlaybackQuality(QUALITY_CAPS[state.qualityCap].ytHint); } catch (e) {}
               }
               if (state.pendingYouTubeId && state.pendingYouTubeId !== vid) {
-                const nextVid = state.pendingYouTubeId;
+                var nextVid = state.pendingYouTubeId;
+                var nextStart = state.pendingStartSec || 0;
                 state.pendingYouTubeId = null;
-                ev.target.loadVideoById({ videoId: nextVid });
+                state.pendingStartSec = 0;
+                ev.target.loadVideoById({ videoId: nextVid, startSeconds: nextStart });
               } else {
                 state.pendingYouTubeId = null;
-                ev.target.playVideo();
+                state.pendingStartSec = 0;
+                try { ev.target.playVideo(); } catch (e) {}
               }
             },
-            onStateChange: (ev) => {
-              if (state.mode !== 'youtube') return;
+            onStateChange: function (ev) {
+              if (state.mode !== 'youtube' || state.activeEmbedFallback) return;
               if (ev.data === YT.PlayerState.PLAYING) {
                 el.btnPlayPause.textContent = '⏸';
-                const current = state.queue[state.currentIndex];
-                if (current && !current._overlayShown) {
-                  current._overlayShown = true;
-                  showTitleOverlay(current.Title);
+                var current = state.queue[state.currentIndex];
+                if (current) {
+                  el.lblNowPlaying.textContent = '▶ กำลังเล่น: ' + current.Title;
+                  if (!current._overlayShown) {
+                    current._overlayShown = true;
+                    showTitleOverlay(current.Title);
+                  }
                 }
+                clearTimeout(state.stablePlayTimer);
+                state.stablePlayTimer = setTimeout(function () {
+                  if (state.mode === 'youtube') state.error5Retries = 0;
+                }, 6000);
               } else if (ev.data === YT.PlayerState.PAUSED) {
                 el.btnPlayPause.textContent = '▶';
               } else if (ev.data === YT.PlayerState.ENDED) {
                 handleSongEnded();
               }
             },
-            onError: (ev) => {
-              if (state.mode !== 'youtube') return;
-              const code = ev.data;
-              const msg = (code === 101 || code === 150)
+            onError: function (ev) {
+              if (state.mode !== 'youtube' || state.activeEmbedFallback) return;
+              var code = ev.data;
+
+              // 3-Tier Auto-Recovery on Error 5 (HTML5 decoder/WebView crash on Smart TV)
+              if (code === 5 && state.error5Retries < 3) {
+                state.error5Retries += 1;
+                var attempt = state.error5Retries;
+                var current = state.queue[state.currentIndex];
+                var currentVid = current ? (current.VideoId || extractVideoId(current.VideoUrl)) : vid;
+                var resumeSec = Math.max(0, Math.floor(state.lastKnownTime || 0));
+
+                // Destroy immediately so TV WebView frees crashed hardware decoder
+                destroyYtPlayerSafely();
+                el.ytPlayerContainer.innerHTML = '';
+
+                if (attempt === 3) {
+                  var fbMsg = '⚠ พบ Error 5 ซ้ำ — สลับเป็นโหมด Embed ตรงต่อจาก ' + formatTime(resumeSec) + ' อัตโนมัติ';
+                  el.lblNowPlaying.textContent = fbMsg;
+                  showToast(fbMsg);
+                  clearTimeout(state.recoveryTimer);
+                  state.recoveryTimer = setTimeout(function () {
+                    if (state.mode !== 'youtube' || !currentVid) return;
+                    startDirectYouTubeEmbed(currentVid, resumeSec, false);
+                  }, 1000);
+                  return;
+                }
+
+                if (attempt === 2) {
+                  state.useNoCookieHost = !state.useNoCookieHost;
+                }
+
+                var recoveryMsg = '⚠ พบ Error 5 — กำลังรีโหลดตัวเล่นต่อจาก ' + formatTime(resumeSec) + ' (ครั้งที่ ' + attempt + '/2)...';
+                el.lblNowPlaying.textContent = recoveryMsg;
+                showToast(recoveryMsg);
+
+                clearTimeout(state.recoveryTimer);
+                state.recoveryTimer = setTimeout(function () {
+                  if (state.mode !== 'youtube' || !currentVid) return;
+                  startYouTubeVideo(currentVid, {
+                    startSec: resumeSec,
+                    forceRecreate: true,
+                    useNoCookie: state.useNoCookieHost
+                  });
+                }, 1200);
+                return;
+              }
+
+              var msg = (code === 101 || code === 150)
                 ? 'คลิปนี้เจ้าของช่องปิดการเล่นบนเว็บอื่น (ลองเลือกเวอร์ชันอื่น)'
-                : `ไม่สามารถเล่นวิดีโอ YouTube นี้ได้ (Error ${code})`;
+                : (code === 5
+                  ? 'Error 5: ตัวเล่นทีวีขัดข้อง กด 🔄 โหลดใหม่ หรือเปิดเมนูขวา 🎛 เลือก "Embed ตรง"'
+                  : 'ไม่สามารถเล่นวิดีโอ YouTube นี้ได้ (Error ' + code + ')');
               showToast(msg);
-              el.lblNowPlaying.textContent = `⚠ ${msg}`;
+              el.lblNowPlaying.textContent = '⚠ ' + msg;
             }
           }
-        });
+        };
+
+        if (useNoCookie) {
+          playerConfig.host = 'https://www.youtube-nocookie.com';
+        }
+
+        state.ytPlayer = new YT.Player('ytPlayerMount', playerConfig);
       }
 
-      // Preload YouTube API right after defining onYouTubeIframeAPIReady
+      function reloadCurrentYouTube(toggleHost) {
+        if (state.currentIndex < 0 || state.currentIndex >= state.queue.length) {
+          showToast('ยังไม่มีเพลงที่กำลังเล่น');
+          return;
+        }
+        var song = state.queue[state.currentIndex];
+        if (song.LocalBlobUrl) {
+          el.localVideo.currentTime = Math.max(0, state.lastKnownTime || 0);
+          var playP = el.localVideo.play();
+          if (playP && typeof playP.catch === 'function') playP.catch(function () {});
+          return;
+        }
+        var vid = song.VideoId || extractVideoId(song.VideoUrl);
+        if (!vid) return;
+        var resumeSec = Math.max(0, Math.floor(state.lastKnownTime || 0));
+        state.error5Retries = 0;
+        if (toggleHost !== false) {
+          state.useNoCookieHost = !state.useNoCookieHost;
+        }
+        state.mode = 'youtube';
+        el.lblVideoDemo.style.display = 'none';
+        el.localVideo.style.display = 'none';
+        el.ytPlayerContainer.style.display = 'block';
+        applyYouTubeQualityCap();
+        showToast('กำลังรีโหลดเพลงต่อจาก ' + formatTime(resumeSec) + '...');
+        startYouTubeVideo(vid, { startSec: resumeSec, forceRecreate: true, useNoCookie: state.useNoCookieHost });
+      }
+
+      // Preload YouTube API
       loadYouTubeApiScript();
 
       // === Web Audio API (Local Vocal Cut + SFX) ===
-      let audioCtx = null;
-      let localSourceNode = null;
-      let normalGain = null;
-      let vocalCutGain = null;
+      var audioCtx = null;
+      var localSourceNode = null;
+      var normalGain = null;
+      var vocalCutGain = null;
 
       function ensureAudioCtx() {
         if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
           audioCtx = new Ctx();
         }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (e) {}
+        }
         return audioCtx;
       }
 
       function setupLocalAudioGraph() {
         if (localSourceNode) return;
-        const ctx = ensureAudioCtx();
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
         localSourceNode = ctx.createMediaElementSource(el.localVideo);
 
         normalGain = ctx.createGain();
         vocalCutGain = ctx.createGain();
 
-        const splitter = ctx.createChannelSplitter(2);
-        const invertR = ctx.createGain();
+        var splitter = ctx.createChannelSplitter(2);
+        var invertR = ctx.createGain();
         invertR.gain.value = -1;
-        const sumMono = ctx.createGain();
+        var sumMono = ctx.createGain();
         sumMono.gain.value = 0.85;
 
         localSourceNode.connect(normalGain);
@@ -1562,7 +2046,7 @@
         vocalCutGain.gain.value = state.vocalCut ? 1 : 0;
       }
 
-      el.btnVocalCut.addEventListener('click', () => {
+      el.btnVocalCut.addEventListener('click', function () {
         state.vocalCut = !state.vocalCut;
         el.btnVocalCut.classList.toggle('active', state.vocalCut);
         el.btnVocalCut.textContent = state.vocalCut ? 'เปิดอยู่ — ตัดเสียงร้อง (L - R)' : 'ปิดอยู่ — คลิกเพื่อเปิด';
@@ -1573,111 +2057,126 @@
       });
 
       function playSfx(type) {
-        const ctx = ensureAudioCtx();
-        const now = ctx.currentTime;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
 
         if (type === 'bell') {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(1046.5, now);
           osc.frequency.exponentialRampToValueAtTime(1568, now + 0.08);
           gain.gain.setValueAtTime(0.35, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-          osc.connect(gain).connect(ctx.destination);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.85);
         } else if (type === 'horn') {
-          [440, 554.37, 659.25].forEach((freq) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.55);
+          [440, 554.37, 659.25].forEach(function (freq) {
+            var o = ctx.createOscillator();
+            var g = ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.12, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now);
+            o.stop(now + 0.55);
           });
         } else if (type === 'drum') {
-          for (let i = 0; i < 6; i++) {
-            const t = now + i * 0.075;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(150, t);
-            osc.frequency.exponentialRampToValueAtTime(48, t + 0.09);
-            gain.gain.setValueAtTime(0.4, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.1);
+          for (var i = 0; i < 6; i++) {
+            var t = now + i * 0.075;
+            var od = ctx.createOscillator();
+            var gd = ctx.createGain();
+            od.type = 'triangle';
+            od.frequency.setValueAtTime(150, t);
+            od.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+            gd.gain.setValueAtTime(0.4, t);
+            gd.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            od.connect(gd);
+            gd.connect(ctx.destination);
+            od.start(t);
+            od.stop(t + 0.1);
           }
         } else if (type === 'clap' || type === 'cheer') {
-          const bursts = type === 'cheer' ? 14 : 7;
-          for (let i = 0; i < bursts; i++) {
-            const t = now + i * 0.07 + Math.random() * 0.025;
-            const bufferSize = Math.floor(ctx.sampleRate * 0.06);
-            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let j = 0; j < bufferSize; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
-            const noise = ctx.createBufferSource();
+          var bursts = type === 'cheer' ? 14 : 7;
+          for (var b = 0; b < bursts; b++) {
+            var tb = now + b * 0.07 + Math.random() * 0.025;
+            var bufferSize = Math.floor(ctx.sampleRate * 0.06);
+            var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            var data = buffer.getChannelData(0);
+            for (var j = 0; j < bufferSize; j++) {
+              data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+            }
+            var noise = ctx.createBufferSource();
             noise.buffer = buffer;
-            const filter = ctx.createBiquadFilter();
+            var filter = ctx.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.frequency.value = type === 'cheer' ? 1400 + Math.random() * 900 : 1100;
-            const gain = ctx.createGain();
-            gain.gain.setValueAtTime(0.28, t);
-            noise.connect(filter).connect(gain).connect(ctx.destination);
-            noise.start(t);
+            filter.frequency.value = type === 'cheer' ? (1400 + Math.random() * 900) : 1100;
+            var gn = ctx.createGain();
+            gn.gain.setValueAtTime(0.28, tb);
+            noise.connect(filter);
+            filter.connect(gn);
+            gn.connect(ctx.destination);
+            noise.start(tb);
           }
         } else if (type === 'haha') {
-          [520, 440, 480, 390].forEach((freq, i) => {
-            const t = now + i * 0.11;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(freq, t);
-            osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.09);
-            gain.gain.setValueAtTime(0.1, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.1);
+          [520, 440, 480, 390].forEach(function (freq, idx) {
+            var th = now + idx * 0.11;
+            var oh = ctx.createOscillator();
+            var gh = ctx.createGain();
+            oh.type = 'square';
+            oh.frequency.setValueAtTime(freq, th);
+            oh.frequency.exponentialRampToValueAtTime(freq * 0.72, th + 0.09);
+            gh.gain.setValueAtTime(0.1, th);
+            gh.gain.exponentialRampToValueAtTime(0.001, th + 0.1);
+            oh.connect(gh);
+            gh.connect(ctx.destination);
+            oh.start(th);
+            oh.stop(th + 0.1);
           });
         }
       }
 
-      document.querySelectorAll('.btn-sfx').forEach((btn) => {
-        btn.addEventListener('click', () => playSfx(btn.dataset.sfx));
-      });
+      var sfxBtns = document.querySelectorAll('.btn-sfx');
+      for (var si = 0; si < sfxBtns.length; si++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            playSfx(btn.getAttribute('data-sfx'));
+          });
+        })(sfxBtns[si]);
+      }
 
       // === Search via Vercel Serverless API (/api/search) ===
       async function performSearch() {
-        const keyword = el.txtSearch.value.trim();
+        var keyword = el.txtSearch.value.trim();
         if (!keyword) return;
 
         el.flpSearch.innerHTML = '<div class="empty-placeholder">⏳ กำลังค้นหาเพลงจาก YouTube...</div>';
 
-        const directId = extractVideoId(keyword);
+        var directId = extractVideoId(keyword);
         if (window.location.protocol === 'file:' && directId) {
           renderSearchResults([{
             VideoId: directId,
-            Title: `YouTube Video (${directId})`,
+            Title: 'YouTube Video (' + directId + ')',
             Channel: 'ลิงก์โดยตรง',
             DurationText: '',
-            ThumbnailUrl: `https://i.ytimg.com/vi/${directId}/mqdefault.jpg`,
-            VideoUrl: `https://www.youtube.com/watch?v=${directId}`
+            ThumbnailUrl: 'https://i.ytimg.com/vi/' + directId + '/mqdefault.jpg',
+            VideoUrl: 'https://www.youtube.com/watch?v=' + directId
           }]);
           return;
         }
 
         try {
-          const resp = await fetch(`/api/search?q=${encodeURIComponent(keyword)}`);
-          const data = await resp.json();
+          var resp = await fetch('/api/search?q=' + encodeURIComponent(keyword));
+          var data = await resp.json();
 
           if (!resp.ok) {
-            throw new Error(data?.detail || data?.error || `HTTP ${resp.status}`);
+            var errMsg = (data && (data.detail || data.error)) || ('HTTP ' + resp.status);
+            throw new Error(errMsg);
           }
 
           if (!Array.isArray(data) || data.length === 0) {
@@ -1690,42 +2189,59 @@
           if (directId) {
             renderSearchResults([{
               VideoId: directId,
-              Title: `YouTube Video (${directId})`,
+              Title: 'YouTube Video (' + directId + ')',
               Channel: 'ลิงก์โดยตรง',
               DurationText: '',
-              ThumbnailUrl: `https://i.ytimg.com/vi/${directId}/mqdefault.jpg`,
-              VideoUrl: `https://www.youtube.com/watch?v=${directId}`
+              ThumbnailUrl: 'https://i.ytimg.com/vi/' + directId + '/mqdefault.jpg',
+              VideoUrl: 'https://www.youtube.com/watch?v=' + directId
             }]);
             return;
           }
-          const hint = window.location.protocol === 'file:'
+          var hint = window.location.protocol === 'file:'
             ? 'กรุณาอัปโหลดขึ้น Vercel เพื่อให้ /api/search ทำงาน หรือวางลิงก์ YouTube โดยตรง'
-            : `ค้นหาไม่สำเร็จ: ${err.message}`;
-          el.flpSearch.innerHTML = `<div class="empty-placeholder" style="font-size:13px;font-weight:500;">${escapeHtml(hint)}</div>`;
+            : ('ค้นหาไม่สำเร็จ: ' + (err && err.message ? err.message : 'เชื่อมต่อไม่ได้'));
+          el.flpSearch.innerHTML = '<div class="empty-placeholder" style="font-size:13px;font-weight:500;">' + escapeHtml(hint) + '</div>';
         }
       }
 
       function renderSearchResults(songs) {
         el.flpSearch.innerHTML = '';
-        songs.forEach((song) => {
-          const row = document.createElement('div');
+        songs.forEach(function (song) {
+          var row = document.createElement('div');
           row.className = 'search-row';
-          const metaText = [song.Channel, song.DurationText].filter(Boolean).join(' • ');
-          row.innerHTML = `
-            <img class="search-thumb" src="${escapeHtml(song.ThumbnailUrl)}" alt="" loading="lazy" />
-            <div class="search-info">
-              <div class="search-title" title="${escapeHtml(song.Title)}">${escapeHtml(song.Title)}</div>
-              <div class="search-meta">${escapeHtml(metaText || 'YouTube')}</div>
-            </div>
-            <button class="btn-add-queue" title="เพิ่มเข้าคิว">+</button>
-          `;
-          row.querySelector('.btn-add-queue').addEventListener('click', () => addSongToQueue(song));
-          row.addEventListener('dblclick', () => addSongToQueue(song));
+          row.setAttribute('tabindex', '0');
+          var metaText = [song.Channel, song.DurationText].filter(Boolean).join(' • ');
+          row.innerHTML =
+            '<img class="search-thumb" src="' + escapeHtml(song.ThumbnailUrl) + '" alt="" loading="lazy" />' +
+            '<div class="search-info">' +
+              '<div class="search-title" title="' + escapeHtml(song.Title) + '">' + escapeHtml(song.Title) + '</div>' +
+              '<div class="search-meta">' + escapeHtml(metaText || 'YouTube') + '</div>' +
+            '</div>' +
+            '<button class="btn-add-queue" title="เพิ่มเข้าคิว">+</button>';
+
+          var addBtn = row.querySelector('.btn-add-queue');
+          addBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            addSongToQueue(song);
+          });
+          // Single-click or Enter/OK on TV remote adds song immediately
+          row.addEventListener('click', function () {
+            addSongToQueue(song);
+          });
+          row.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              addSongToQueue(song);
+            }
+          });
+          row.addEventListener('focus', function () {
+            scrollFocusedIntoView(row);
+          });
           el.flpSearch.appendChild(row);
         });
       }
 
-      el.txtSearch.addEventListener('keydown', (e) => {
+      el.txtSearch.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
           performSearch();
@@ -1735,20 +2251,21 @@
 
       // === Queue Management ===
       function addSongToQueue(song) {
-        const item = {
-          VideoId: song.VideoId || extractVideoId(song.VideoUrl) || '',
+        var vid = song.VideoId || extractVideoId(song.VideoUrl) || '';
+        var item = {
+          VideoId: vid,
           Title: song.Title || 'ไม่ระบุชื่อเพลง',
           Channel: song.Channel || '',
           DurationText: song.DurationText || '',
-          ThumbnailUrl: song.ThumbnailUrl || (song.VideoId ? `https://i.ytimg.com/vi/${song.VideoId}/mqdefault.jpg` : ''),
-          VideoUrl: song.VideoUrl || (song.VideoId ? `https://www.youtube.com/watch?v=${song.VideoId}` : ''),
+          ThumbnailUrl: song.ThumbnailUrl || (vid ? ('https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg') : ''),
+          VideoUrl: song.VideoUrl || (vid ? ('https://www.youtube.com/watch?v=' + vid) : ''),
           LocalBlobUrl: song.LocalBlobUrl || null,
           _overlayShown: false
         };
 
         state.queue.push(item);
         renderQueue();
-        showToast(`เพิ่มเข้าคิว: ${item.Title}`);
+        showToast('เพิ่มเข้าคิว: ' + item.Title);
 
         if (state.currentIndex === -1) {
           playQueueIndex(state.queue.length - 1);
@@ -1757,8 +2274,8 @@
 
       function moveQueueIndex(fromIdx, toIdx) {
         if (fromIdx === null || toIdx < 0 || toIdx >= state.queue.length || fromIdx === toIdx) return;
-        const currentSongRef = state.currentIndex >= 0 ? state.queue[state.currentIndex] : null;
-        const [moved] = state.queue.splice(fromIdx, 1);
+        var currentSongRef = state.currentIndex >= 0 ? state.queue[state.currentIndex] : null;
+        var moved = state.queue.splice(fromIdx, 1)[0];
         state.queue.splice(toIdx, 0, moved);
         state.currentIndex = currentSongRef ? state.queue.indexOf(currentSongRef) : -1;
         renderQueue();
@@ -1771,65 +2288,88 @@
           return;
         }
 
-        state.queue.forEach((song, idx) => {
-          const isPlaying = idx === state.currentIndex;
-          const row = document.createElement('div');
-          row.className = `queue-row${isPlaying ? ' playing' : ''}`;
-          row.draggable = true;
-          row.dataset.index = idx;
-          row.innerHTML = `
-            <span class="queue-handle" title="ลากเพื่อย้ายลำดับ">≡</span>
-            <span class="queue-num">${isPlaying ? '▶' : `${idx + 1}.`}</span>
-            <div class="queue-title" title="${escapeHtml(song.Title)}">${escapeHtml(song.Title)}</div>
-            <div class="queue-actions">
-              <button class="btn-move-queue btn-move-up" title="เลื่อนขึ้น" ${idx === 0 ? 'disabled' : ''}>▲</button>
-              <button class="btn-move-queue btn-move-down" title="เลื่อนลง" ${idx === state.queue.length - 1 ? 'disabled' : ''}>▼</button>
-              <button class="btn-del-queue" title="ลบออกจากคิว">🗑</button>
-            </div>
-          `;
+        state.queue.forEach(function (song, idx) {
+          var isPlaying = idx === state.currentIndex;
+          var row = document.createElement('div');
+          row.className = 'queue-row' + (isPlaying ? ' playing' : '');
+          row.setAttribute('tabindex', '0');
+          if (!state.smartTvMode) {
+            row.draggable = true;
+          }
+          row.setAttribute('data-index', String(idx));
+          row.innerHTML =
+            '<span class="queue-handle" title="ลากเพื่อย้ายลำดับ">≡</span>' +
+            '<span class="queue-num">' + (isPlaying ? '▶' : ((idx + 1) + '.')) + '</span>' +
+            '<div class="queue-title" title="' + escapeHtml(song.Title) + '">' + escapeHtml(song.Title) + '</div>' +
+            '<div class="queue-actions">' +
+              '<button class="btn-play-queue" title="เล่นเพลงนี้ทันที">▶</button>' +
+              '<button class="btn-move-queue btn-move-up" title="เลื่อนขึ้น"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+              '<button class="btn-move-queue btn-move-down" title="เลื่อนลง"' + (idx === state.queue.length - 1 ? ' disabled' : '') + '>▼</button>' +
+              '<button class="btn-del-queue" title="ลบออกจากคิว">🗑</button>' +
+            '</div>';
 
-          row.addEventListener('dblclick', () => playQueueIndex(idx));
-          row.querySelector('.queue-actions').addEventListener('dblclick', (e) => e.stopPropagation());
+          // Single click / TV Remote OK plays song immediately
+          row.addEventListener('click', function () {
+            playQueueIndex(idx);
+          });
+          row.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              playQueueIndex(idx);
+            }
+          });
+          row.addEventListener('focus', function () {
+            scrollFocusedIntoView(row);
+          });
 
-          row.querySelector('.btn-move-up').addEventListener('click', (e) => {
+          var actionsBox = row.querySelector('.queue-actions');
+          actionsBox.addEventListener('click', function (e) { e.stopPropagation(); });
+
+          row.querySelector('.btn-play-queue').addEventListener('click', function (e) {
+            e.stopPropagation();
+            playQueueIndex(idx);
+          });
+          row.querySelector('.btn-move-up').addEventListener('click', function (e) {
             e.stopPropagation();
             moveQueueIndex(idx, idx - 1);
           });
-          row.querySelector('.btn-move-down').addEventListener('click', (e) => {
+          row.querySelector('.btn-move-down').addEventListener('click', function (e) {
             e.stopPropagation();
             moveQueueIndex(idx, idx + 1);
           });
-          row.querySelector('.btn-del-queue').addEventListener('click', (e) => {
+          row.querySelector('.btn-del-queue').addEventListener('click', function (e) {
             e.stopPropagation();
             deleteQueueIndex(idx);
           });
 
-          row.addEventListener('dragstart', (e) => {
-            state.dragSourceIndex = idx;
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(idx));
-          });
-          row.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            row.classList.add('drag-over');
-          });
-          row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
-          row.addEventListener('drop', (e) => {
-            e.preventDefault();
-            row.classList.remove('drag-over');
-            const fromIdx = state.dragSourceIndex;
-            state.dragSourceIndex = null;
-            moveQueueIndex(fromIdx, idx);
-          });
+          if (!state.smartTvMode) {
+            row.addEventListener('dragstart', function (e) {
+              state.dragSourceIndex = idx;
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(idx));
+            });
+            row.addEventListener('dragover', function (e) {
+              e.preventDefault();
+              row.classList.add('drag-over');
+            });
+            row.addEventListener('dragleave', function () { row.classList.remove('drag-over'); });
+            row.addEventListener('drop', function (e) {
+              e.preventDefault();
+              row.classList.remove('drag-over');
+              var fromIdx = state.dragSourceIndex;
+              state.dragSourceIndex = null;
+              moveQueueIndex(fromIdx, idx);
+            });
+          }
 
           el.flpQueue.appendChild(row);
         });
       }
 
       function deleteQueueIndex(idx) {
-        const wasPlaying = idx === state.currentIndex;
-        const removed = state.queue[idx];
-        if (removed?.LocalBlobUrl) {
+        var wasPlaying = idx === state.currentIndex;
+        var removed = state.queue[idx];
+        if (removed && removed.LocalBlobUrl) {
           URL.revokeObjectURL(removed.LocalBlobUrl);
         }
         state.queue.splice(idx, 1);
@@ -1846,7 +2386,11 @@
       // === Playback Control ===
       function playQueueIndex(idx) {
         if (idx < 0 || idx >= state.queue.length) return;
-        const song = state.queue[idx];
+        var song = state.queue[idx];
+        clearRecoveryTimers();
+        state.lastKnownTime = 0;
+        state.error5Retries = 0;
+        state.activeEmbedFallback = false;
         song._overlayShown = false;
         state.currentIndex = idx;
         renderQueue();
@@ -1855,28 +2399,36 @@
         el.lblVideoDemo.style.display = 'none';
         el.trkSeek.value = 0;
         el.lblTime.textContent = '00:00 / 00:00';
-        el.lblNowPlaying.textContent = `▶ กำลังเล่น: ${song.Title}`;
+        el.lblNowPlaying.textContent = '▶ กำลังเล่น: ' + song.Title;
 
         if (song.LocalBlobUrl) {
           state.mode = 'local';
-          if (state.ytReady && state.ytPlayer?.stopVideo) {
-            try { state.ytPlayer.stopVideo(); } catch {}
+          if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.stopVideo === 'function') {
+            try { state.ytPlayer.stopVideo(); } catch (e) {}
           }
+          el.ytPlayerContainer.innerHTML = '';
           el.ytPlayerContainer.style.display = 'none';
           el.localVideo.style.display = 'block';
           el.localVideo.src = song.LocalBlobUrl;
-          el.localVideo.volume = state.isMuted ? 0 : state.volume / 100;
+          el.localVideo.volume = state.isMuted ? 0 : (state.volume / 100);
           el.localVideo.playbackRate = state.speed;
           setupLocalAudioGraph();
-          el.localVideo.play().then(() => {
+          var playPromise = el.localVideo.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function () {
+              el.btnPlayPause.textContent = '⏸';
+              song._overlayShown = true;
+              showTitleOverlay(song.Title);
+            }).catch(function () {
+              showToast('คลิกปุ่ม ▶ เพื่อเริ่มเล่นไฟล์');
+            });
+          } else {
             el.btnPlayPause.textContent = '⏸';
             song._overlayShown = true;
             showTitleOverlay(song.Title);
-          }).catch(() => {
-            showToast('คลิกปุ่ม ▶ เพื่อเริ่มเล่นไฟล์');
-          });
+          }
         } else {
-          const vid = song.VideoId || extractVideoId(song.VideoUrl);
+          var vid = song.VideoId || extractVideoId(song.VideoUrl);
           if (!vid) {
             showToast('ไม่พบรหัสวิดีโอ YouTube');
             return;
@@ -1886,14 +2438,22 @@
           el.localVideo.style.display = 'none';
           el.ytPlayerContainer.style.display = 'block';
           applyYouTubeQualityCap();
-          startYouTubeVideo(vid);
+          startYouTubeVideo(vid, { startSec: 0, forceRecreate: state.smartTvMode });
         }
       }
 
       function stopPlayback(statusText) {
+        clearRecoveryTimers();
+        state.lastKnownTime = 0;
+        state.error5Retries = 0;
+        state.activeEmbedFallback = false;
         hideTitleOverlay();
-        if (state.ytReady && state.ytPlayer?.stopVideo) {
-          try { state.ytPlayer.stopVideo(); } catch {}
+        if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.stopVideo === 'function') {
+          try { state.ytPlayer.stopVideo(); } catch (e) {}
+        }
+        if (state.smartTvMode || state.ytEngine === 'embed') {
+          destroyYtPlayerSafely();
+          el.ytPlayerContainer.innerHTML = '';
         }
         el.localVideo.pause();
         el.localVideo.currentTime = 0;
@@ -1915,10 +2475,10 @@
           return;
         }
 
-        const idx = state.currentIndex;
+        var idx = state.currentIndex;
         if (el.chkAutoRemove.checked) {
-          const finished = state.queue[idx];
-          if (finished?.LocalBlobUrl) URL.revokeObjectURL(finished.LocalBlobUrl);
+          var finished = state.queue[idx];
+          if (finished && finished.LocalBlobUrl) URL.revokeObjectURL(finished.LocalBlobUrl);
           state.queue.splice(idx, 1);
           state.currentIndex = -1;
           renderQueue();
@@ -1928,7 +2488,7 @@
             stopPlayback('เล่นครบทุกเพลงในคิวแล้ว');
           }
         } else {
-          const nextIdx = idx + 1;
+          var nextIdx = idx + 1;
           if (nextIdx < state.queue.length) {
             playQueueIndex(nextIdx);
           } else {
@@ -1940,29 +2500,33 @@
       }
 
       el.localVideo.addEventListener('ended', handleSongEnded);
-      el.localVideo.addEventListener('play', () => { el.btnPlayPause.textContent = '⏸'; });
-      el.localVideo.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; });
+      el.localVideo.addEventListener('play', function () { el.btnPlayPause.textContent = '⏸'; });
+      el.localVideo.addEventListener('pause', function () { el.btnPlayPause.textContent = '▶'; });
 
-      setInterval(() => {
-        if (state.isSeeking) return;
-        let cur = 0;
-        let total = 0;
-        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer?.getCurrentTime) {
-          cur = state.ytPlayer.getCurrentTime() || 0;
-          total = state.ytPlayer.getDuration() || 0;
+      // 1-second progress polling (lightweight for Smart TV CPU/WebView)
+      setInterval(function () {
+        if (state.isSeeking || state.activeEmbedFallback) return;
+        var cur = 0;
+        var total = 0;
+        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer && typeof state.ytPlayer.getCurrentTime === 'function') {
+          try {
+            cur = state.ytPlayer.getCurrentTime() || 0;
+            total = state.ytPlayer.getDuration() || 0;
+          } catch (e) {}
         } else if (state.mode === 'local') {
           cur = el.localVideo.currentTime || 0;
           total = el.localVideo.duration || 0;
         }
         if (total > 0) {
+          if (cur > 0) state.lastKnownTime = cur;
           el.trkSeek.value = Math.min(1000, Math.max(0, Math.round((cur / total) * 1000)));
-          el.lblTime.textContent = `${formatTime(cur)} / ${formatTime(total)}`;
+          el.lblTime.textContent = formatTime(cur) + ' / ' + formatTime(total);
         }
-      }, 300);
+      }, 1000);
 
-      el.btnPlayPause.addEventListener('click', () => {
-        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer) {
-          const st = state.ytPlayer.getPlayerState();
+      function togglePlayPause() {
+        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
+          var st = state.ytPlayer.getPlayerState();
           if (st === YT.PlayerState.PLAYING) state.ytPlayer.pauseVideo();
           else state.ytPlayer.playVideo();
         } else if (state.mode === 'local') {
@@ -1973,26 +2537,31 @@
         } else if (state.queue.length > 0) {
           playQueueIndex(0);
         }
-      });
+      }
 
-      el.btnStop.addEventListener('click', () => stopPlayback('หยุดเล่นวิดีโอแล้ว'));
-      el.btnNext.addEventListener('click', () => handleSongEnded());
+      el.btnPlayPause.addEventListener('click', togglePlayPause);
+      el.btnStop.addEventListener('click', function () { stopPlayback('หยุดเล่นวิดีโอแล้ว'); });
+      el.btnNext.addEventListener('click', function () { handleSongEnded(); });
+      el.btnReloadYt.addEventListener('click', function () { reloadCurrentYouTube(true); });
 
-      el.trkSeek.addEventListener('mousedown', () => { state.isSeeking = true; });
-      el.trkSeek.addEventListener('touchstart', () => { state.isSeeking = true; }, { passive: true });
-      el.trkSeek.addEventListener('input', () => {
-        const total = state.mode === 'youtube'
-          ? (state.ytPlayer?.getDuration?.() || 0)
-          : (el.localVideo.duration || 0);
+      el.trkSeek.addEventListener('mousedown', function () { state.isSeeking = true; });
+      el.trkSeek.addEventListener('touchstart', function () { state.isSeeking = true; }, { passive: true });
+      el.trkSeek.addEventListener('input', function () {
+        var total = 0;
+        if (state.mode === 'youtube' && state.ytPlayer && typeof state.ytPlayer.getDuration === 'function') {
+          total = state.ytPlayer.getDuration() || 0;
+        } else {
+          total = el.localVideo.duration || 0;
+        }
         if (total > 0) {
-          const preview = total * (Number(el.trkSeek.value) / 1000);
-          el.lblTime.textContent = `${formatTime(preview)} / ${formatTime(total)}`;
+          var preview = total * (Number(el.trkSeek.value) / 1000);
+          el.lblTime.textContent = formatTime(preview) + ' / ' + formatTime(total);
         }
       });
       function commitSeek() {
-        const ratio = Number(el.trkSeek.value) / 1000;
-        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer) {
-          const total = state.ytPlayer.getDuration() || 0;
+        var ratio = Number(el.trkSeek.value) / 1000;
+        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
+          var total = state.ytPlayer.getDuration() || 0;
           if (total > 0) state.ytPlayer.seekTo(total * ratio, true);
         } else if (state.mode === 'local' && el.localVideo.duration > 0) {
           el.localVideo.currentTime = el.localVideo.duration * ratio;
@@ -2001,52 +2570,73 @@
       }
       el.trkSeek.addEventListener('mouseup', commitSeek);
       el.trkSeek.addEventListener('touchend', commitSeek);
+      el.trkSeek.addEventListener('change', commitSeek);
 
-      el.btnMute.addEventListener('click', () => {
+      function toggleMute() {
         state.isMuted = !state.isMuted;
         el.btnMute.textContent = state.isMuted ? '🔇' : '🔊';
-        if (state.ytReady && state.ytPlayer) {
-          if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
+        if (state.ytReady && state.ytPlayer && !state.activeEmbedFallback) {
+          try {
+            if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
+          } catch (e) {}
         }
         el.localVideo.muted = state.isMuted;
-      });
+      }
 
-      el.trkVolume.addEventListener('input', () => {
+      el.btnMute.addEventListener('click', toggleMute);
+
+      el.trkVolume.addEventListener('input', function () {
         state.volume = Number(el.trkVolume.value);
         state.isMuted = state.volume === 0;
         el.btnMute.textContent = state.isMuted ? '🔇' : '🔊';
-        if (state.ytReady && state.ytPlayer) {
-          state.ytPlayer.unMute();
-          state.ytPlayer.setVolume(state.volume);
+        if (state.ytReady && state.ytPlayer && !state.activeEmbedFallback) {
+          try {
+            state.ytPlayer.unMute();
+            state.ytPlayer.setVolume(state.volume);
+          } catch (e) {}
         }
         el.localVideo.muted = state.isMuted;
         el.localVideo.volume = state.volume / 100;
       });
 
-      el.btnFullscreen.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
+      function toggleFullscreen() {
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl) {
+          var docEl = document.documentElement;
+          if (docEl.requestFullscreen) {
+            var p = docEl.requestFullscreen();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
         } else {
-          document.exitFullscreen?.().catch(() => {});
+          if (document.exitFullscreen) {
+            var p2 = document.exitFullscreen();
+            if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
         }
-      });
+      }
+
+      el.btnFullscreen.addEventListener('click', toggleFullscreen);
 
       function setPlaybackSpeed(val) {
         state.speed = val;
-        el.lblSpeedVal.textContent = `${val.toFixed(2)}x`;
+        el.lblSpeedVal.textContent = val.toFixed(2) + 'x';
         el.trkSpeed.value = String(Math.round(val * 100));
-        if (state.mode === 'youtube' && state.ytReady && state.ytPlayer) {
-          try { state.ytPlayer.setPlaybackRate(val); } catch {}
+        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
+          try { state.ytPlayer.setPlaybackRate(val); } catch (e) {}
         }
         el.localVideo.playbackRate = val;
       }
-      el.trkSpeed.addEventListener('input', () => setPlaybackSpeed(Number(el.trkSpeed.value) / 100));
-      el.btnSpeedReset.addEventListener('click', () => setPlaybackSpeed(1.0));
+      el.trkSpeed.addEventListener('input', function () { setPlaybackSpeed(Number(el.trkSpeed.value) / 100); });
+      el.btnSpeedReset.addEventListener('click', function () { setPlaybackSpeed(1.0); });
 
-      el.btnClearQueue.addEventListener('click', () => {
+      el.btnClearQueue.addEventListener('click', function () {
         if (state.queue.length === 0) return;
         if (!confirm('ต้องการล้างรายการคิวเพลงทั้งหมดใช่หรือไม่?')) return;
-        state.queue.forEach((s) => { if (s.LocalBlobUrl) URL.revokeObjectURL(s.LocalBlobUrl); });
+        state.queue.forEach(function (s) { if (s.LocalBlobUrl) URL.revokeObjectURL(s.LocalBlobUrl); });
         state.queue = [];
         state.currentIndex = -1;
         renderQueue();
@@ -2054,40 +2644,40 @@
       });
 
       // === Save & Load .kls (Compatible with VB.NET SingWithMe) ===
-      let pendingSavePayload = null;
+      var pendingSavePayload = null;
 
       function getDefaultPlaylistBaseName() {
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        return `Playlist_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+        var now = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return 'Playlist_' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes());
       }
 
       function sanitizeKlsFileName(rawName) {
-        let name = String(rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+        var name = String(rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
         if (!name) name = getDefaultPlaylistBaseName();
         if (!name.toLowerCase().endsWith('.kls')) name += '.kls';
         return name;
       }
 
       function downloadKlsBlob(jsonText, fileName, songCount) {
-        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        var blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
         a.href = url;
         a.download = fileName;
         document.body.appendChild(a);
         a.click();
-        a.remove();
+        if (a.parentNode) a.parentNode.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`บันทึกไฟล์ ${fileName} (${songCount} เพลง) แล้ว`);
+        showToast('บันทึกไฟล์ ' + fileName + ' (' + songCount + ' เพลง) แล้ว');
       }
 
       function openSaveNameModal(jsonText, defaultBaseName, songCount) {
-        pendingSavePayload = { jsonText, songCount };
-        el.saveModalMsg.textContent = `พบ ${songCount} เพลงในคิว — ตั้งชื่อไฟล์ที่ต้องการบันทึก (เบราว์เซอร์นี้จะบันทึกลงโฟลเดอร์ดาวน์โหลด)`;
+        pendingSavePayload = { jsonText: jsonText, songCount: songCount };
+        el.saveModalMsg.textContent = 'พบ ' + songCount + ' เพลงในคิว — ตั้งชื่อไฟล์ที่ต้องการบันทึก (เบราว์เซอร์นี้จะบันทึกลงโฟลเดอร์ดาวน์โหลด)';
         el.txtSaveFileName.value = defaultBaseName;
         el.saveModalBackdrop.classList.add('open');
-        setTimeout(() => {
+        setTimeout(function () {
           el.txtSaveFileName.focus();
           el.txtSaveFileName.select();
         }, 30);
@@ -2095,19 +2685,19 @@
 
       function confirmSaveNameModal() {
         if (!pendingSavePayload) return;
-        const fname = sanitizeKlsFileName(el.txtSaveFileName.value);
-        const { jsonText, songCount } = pendingSavePayload;
+        var fname = sanitizeKlsFileName(el.txtSaveFileName.value);
+        var payload = pendingSavePayload;
         pendingSavePayload = null;
         el.saveModalBackdrop.classList.remove('open');
-        downloadKlsBlob(jsonText, fname, songCount);
+        downloadKlsBlob(payload.jsonText, fname, payload.songCount);
       }
 
       el.btnSaveConfirm.addEventListener('click', confirmSaveNameModal);
-      el.btnSaveCancel.addEventListener('click', () => {
+      el.btnSaveCancel.addEventListener('click', function () {
         pendingSavePayload = null;
         el.saveModalBackdrop.classList.remove('open');
       });
-      el.txtSaveFileName.addEventListener('keydown', (e) => {
+      el.txtSaveFileName.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
           confirmSaveNameModal();
@@ -2117,32 +2707,33 @@
         }
       });
 
-      el.btnlssave.addEventListener('click', async () => {
-        const exportable = state.queue
-          .filter((s) => !s.LocalBlobUrl && (s.VideoId || s.VideoUrl))
-          .map((s) => ({
-            VideoId: s.VideoId,
-            Title: s.Title,
-            Channel: s.Channel,
-            DurationText: s.DurationText,
-            ThumbnailUrl: s.ThumbnailUrl,
-            VideoUrl: s.VideoUrl
-          }));
+      el.btnlssave.addEventListener('click', async function () {
+        var exportable = state.queue
+          .filter(function (s) { return !s.LocalBlobUrl && (s.VideoId || s.VideoUrl); })
+          .map(function (s) {
+            return {
+              VideoId: s.VideoId,
+              Title: s.Title,
+              Channel: s.Channel,
+              DurationText: s.DurationText,
+              ThumbnailUrl: s.ThumbnailUrl,
+              VideoUrl: s.VideoUrl
+            };
+          });
 
         if (exportable.length === 0) {
           showToast('ยังไม่มีเพลง YouTube ในคิวให้บันทึก');
           return;
         }
 
-        const defaultBaseName = getDefaultPlaylistBaseName();
-        const suggestedName = `${defaultBaseName}.kls`;
-        const jsonText = JSON.stringify(exportable, null, 2);
+        var defaultBaseName = getDefaultPlaylistBaseName();
+        var suggestedName = defaultBaseName + '.kls';
+        var jsonText = JSON.stringify(exportable, null, 2);
 
-        // 1) เบราว์เซอร์ที่รองรับ File System Access API (Chrome / Edge / Brave บน PC) -> ขึ้นหน้าต่างเลือกโฟลเดอร์ + ตั้งชื่อไฟล์จริง
         if (typeof window.showSaveFilePicker === 'function') {
           try {
-            const fileHandle = await window.showSaveFilePicker({
-              suggestedName,
+            var fileHandle = await window.showSaveFilePicker({
+              suggestedName: suggestedName,
               types: [
                 {
                   description: 'SingWithMe Karaoke Playlist (.kls)',
@@ -2150,34 +2741,32 @@
                 }
               ]
             });
-            const writable = await fileHandle.createWritable();
+            var writable = await fileHandle.createWritable();
             await writable.write(jsonText);
             await writable.close();
-            showToast(`บันทึกไฟล์ ${fileHandle.name} (${exportable.length} เพลง) แล้ว`);
+            showToast('บันทึกไฟล์ ' + fileHandle.name + ' (' + exportable.length + ' เพลง) แล้ว');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') {
-              return; // ผู้ใช้กดยกเลิก
+              return;
             }
-            // หากเบราว์เซอร์บล็อกหรือเกิดข้อผิดพลาดอื่น ให้ตกไปใช้กล่องตั้งชื่อไฟล์แทน
           }
         }
 
-        // 2) เบราว์เซอร์ที่ไม่รองรับการเลือกโฟลเดอร์ (Firefox / Safari / มือถือ / Smart TV) -> ขึ้นกล่องให้ตั้งชื่อไฟล์ก่อนดาวน์โหลด
         openSaveNameModal(jsonText, defaultBaseName, exportable.length);
       });
 
-      el.btnlsload.addEventListener('click', () => {
+      el.btnlsload.addEventListener('click', function () {
         el.fileKlsInput.value = '';
         el.fileKlsInput.click();
       });
 
-      el.fileKlsInput.addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
+      el.fileKlsInput.addEventListener('change', async function (e) {
+        var file = (e.target && e.target.files && e.target.files[0]) ? e.target.files[0] : null;
         if (!file) return;
         try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
+          var text = await readFileAsText(file);
+          var parsed = JSON.parse(text);
           if (!Array.isArray(parsed) || parsed.length === 0) {
             showToast('ไม่พบรายการเพลงในไฟล์ .kls นี้');
             return;
@@ -2185,13 +2774,14 @@
 
           if (state.queue.length > 0) {
             state.pendingImportSongs = parsed;
-            el.modalMsg.textContent = `พบเพลงในไฟล์ ${parsed.length} เพลง ต้องการล้างคิวเดิมหรือเพิ่มต่อท้าย?`;
+            el.modalMsg.textContent = 'พบเพลงในไฟล์ ' + parsed.length + ' เพลง ต้องการล้างคิวเดิมหรือเพิ่มต่อท้าย?';
             el.modalBackdrop.classList.add('open');
+            setTimeout(function () { el.btnModalAppend.focus(); }, 40);
           } else {
             applyImportedSongs(parsed, false);
           }
         } catch (err) {
-          showToast(`อ่านไฟล์ .kls ไม่สำเร็จ: ${err.message}`);
+          showToast('อ่านไฟล์ .kls ไม่สำเร็จ: ' + (err && err.message ? err.message : 'รูปแบบไฟล์ไม่ถูกต้อง'));
         }
       });
 
@@ -2200,52 +2790,52 @@
           state.queue = [];
           state.currentIndex = -1;
         }
-        const startIdx = state.queue.length;
-        songs.forEach((s) => {
-          const vid = s.VideoId || extractVideoId(s.VideoUrl) || '';
-          const vurl = s.VideoUrl || (vid ? `https://www.youtube.com/watch?v=${vid}` : '');
+        var startIdx = state.queue.length;
+        songs.forEach(function (s) {
+          var vid = s.VideoId || extractVideoId(s.VideoUrl) || '';
+          var vurl = s.VideoUrl || (vid ? ('https://www.youtube.com/watch?v=' + vid) : '');
           if (!vurl) return;
           state.queue.push({
             VideoId: vid,
             Title: s.Title || 'ไม่ระบุชื่อเพลง',
             Channel: s.Channel || '',
             DurationText: s.DurationText || '',
-            ThumbnailUrl: s.ThumbnailUrl || (vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : ''),
+            ThumbnailUrl: s.ThumbnailUrl || (vid ? ('https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg') : ''),
             VideoUrl: vurl,
             LocalBlobUrl: null,
             _overlayShown: false
           });
         });
         renderQueue();
-        showToast(`นำเข้ารายการเพลง ${songs.length} เพลงเรียบร้อย`);
+        showToast('นำเข้ารายการเพลง ' + songs.length + ' เพลงเรียบร้อย');
         if (state.currentIndex === -1 && state.queue.length > startIdx) {
           playQueueIndex(startIdx);
         }
       }
 
-      el.btnModalReplace.addEventListener('click', () => {
+      el.btnModalReplace.addEventListener('click', function () {
         el.modalBackdrop.classList.remove('open');
         if (state.pendingImportSongs) {
           applyImportedSongs(state.pendingImportSongs, true);
           state.pendingImportSongs = null;
         }
       });
-      el.btnModalAppend.addEventListener('click', () => {
+      el.btnModalAppend.addEventListener('click', function () {
         el.modalBackdrop.classList.remove('open');
         if (state.pendingImportSongs) {
           applyImportedSongs(state.pendingImportSongs, false);
           state.pendingImportSongs = null;
         }
       });
-      el.btnModalCancel.addEventListener('click', () => {
+      el.btnModalCancel.addEventListener('click', function () {
         el.modalBackdrop.classList.remove('open');
         state.pendingImportSongs = null;
       });
 
       // === Local Files (Picker & Drag-Drop) ===
       function handleLocalFiles(fileList) {
-        Array.from(fileList).forEach((file) => {
-          const blobUrl = URL.createObjectURL(file);
+        Array.prototype.slice.call(fileList).forEach(function (file) {
+          var blobUrl = URL.createObjectURL(file);
           addSongToQueue({
             VideoId: '',
             Title: file.name.replace(/\.[^.]+$/, ''),
@@ -2258,34 +2848,99 @@
         });
       }
 
-      el.btnOpenLocal.addEventListener('click', () => {
+      el.btnOpenLocal.addEventListener('click', function () {
         el.fileLocalInput.value = '';
         el.fileLocalInput.click();
       });
-      el.fileLocalInput.addEventListener('change', (e) => {
-        if (e.target.files?.length) handleLocalFiles(e.target.files);
+      el.fileLocalInput.addEventListener('change', function (e) {
+        if (e.target && e.target.files && e.target.files.length) {
+          handleLocalFiles(e.target.files);
+        }
       });
 
-      el.videoStage.addEventListener('dragover', (e) => {
+      el.videoStage.addEventListener('dragover', function (e) {
         e.preventDefault();
         el.videoStage.classList.add('drag-file-over');
       });
-      el.videoStage.addEventListener('dragleave', () => {
+      el.videoStage.addEventListener('dragleave', function () {
         el.videoStage.classList.remove('drag-file-over');
       });
-      el.videoStage.addEventListener('drop', (e) => {
+      el.videoStage.addEventListener('drop', function (e) {
         e.preventDefault();
         el.videoStage.classList.remove('drag-file-over');
-        if (e.dataTransfer?.files?.length) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
           handleLocalFiles(e.dataTransfer.files);
         }
       });
 
-      // Keyboard shortcut F9 = Next song
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'F9') {
+      // === Smart TV Remote & Wireless Keyboard Shortcuts ===
+      var sfxKeyMap = { '1': 'clap', '2': 'cheer', '3': 'drum', '4': 'horn', '5': 'bell', '6': 'haha' };
+
+      window.addEventListener('keydown', function (e) {
+        var key = e.key || '';
+
+        // Always allow F9 / MediaTrackNext / MediaPlayPause / MediaStop
+        if (key === 'F9' || key === 'MediaTrackNext' || key === 'ChannelUp') {
           e.preventDefault();
           handleSongEnded();
+          return;
+        }
+        if (key === 'MediaPlayPause') {
+          e.preventDefault();
+          togglePlayPause();
+          return;
+        }
+        if (key === 'MediaStop') {
+          e.preventDefault();
+          stopPlayback('หยุดเล่นวิดีโอแล้ว');
+          return;
+        }
+
+        // Handle Escape / TV Back cleanly for modals & floating panels
+        if (key === 'Escape') {
+          if (el.modalBackdrop.classList.contains('open')) {
+            el.modalBackdrop.classList.remove('open');
+            state.pendingImportSongs = null;
+            return;
+          }
+          if (el.saveModalBackdrop.classList.contains('open')) {
+            el.saveModalBackdrop.classList.remove('open');
+            pendingSavePayload = null;
+            return;
+          }
+          if (!state.isRightPinned && !el.pnlRight.classList.contains('hidden-panel')) {
+            el.pnlRight.classList.add('hidden-panel');
+            return;
+          }
+          if (!state.isLeftPinned && !el.pnlLeft.classList.contains('hidden-panel')) {
+            el.pnlLeft.classList.add('hidden-panel');
+            return;
+          }
+        }
+
+        // Ignore single-key shortcuts while typing inside search/input fields
+        if (isInputFocused()) return;
+
+        var activeTag = document.activeElement ? (document.activeElement.tagName || '').toUpperCase() : '';
+        var activeIsInteractive = activeTag === 'BUTTON' || (document.activeElement && (document.activeElement.classList.contains('search-row') || document.activeElement.classList.contains('queue-row')));
+
+        if (key === ' ' && !activeIsInteractive) {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (key === '/') {
+          e.preventDefault();
+          openLeftPanel();
+          el.txtSearch.focus();
+          el.txtSearch.select();
+        } else if (key === 'f' || key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (key === 'm' || key === 'M') {
+          e.preventDefault();
+          toggleMute();
+        } else if (sfxKeyMap[key]) {
+          e.preventDefault();
+          playSfx(sfxKeyMap[key]);
         }
       });
     })();
