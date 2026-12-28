@@ -1052,11 +1052,11 @@
 
     <!-- LEFT PANEL -->
     <aside id="pnlLeft" class="side-panel">
-      <button id="btnPinLeft" class="btn-pin pinned">📌 ปักหมุดแล้ว (คลิกเพื่อปลด)</button>
+      <button id="btnPinLeft" class="btn-pin pinned">[Pin] ปักหมุดแล้ว (คลิกเพื่อปลด)</button>
 
       <div class="search-bar">
         <input id="txtSearch" type="text" placeholder="พิมพ์ชื่อเพลง/ศิลปิน (ค้นหาคาราโอเกะอัตโนมัติ)" autocomplete="off" />
-        <button id="btnSearch" title="ค้นหา">🔍</button>
+        <button id="btnSearch" title="ค้นหา">ค้นหา</button>
       </div>
 
       <div id="splitLeft">
@@ -1081,7 +1081,7 @@
             <button id="btnlsload" class="btn-white-rounded" title="นำเข้ารายการเพลงจากไฟล์ .kls">นำเข้า</button>
           </div>
         </div>
-        <button id="btnClearQueue">🗑 เคลียร์คิวทั้งหมด</button>
+        <button id="btnClearQueue">ลบ เคลียร์คิวทั้งหมด</button>
       </div>
     </aside>
 
@@ -1094,7 +1094,7 @@
         <video id="localVideo" playsinline></video>
 
         <div id="lblVideoDemo">
-          <div class="demo-icon">🎤</div>
+          <div class="demo-icon">MIC</div>
           <div class="demo-title">SingWithMe — Web Karaoke</div>
           <div class="demo-sub">
             พิมพ์ชื่อเพลงในช่องค้นหาด้านซ้ายแล้วกด Enter เพื่อเพิ่มเข้าคิว<br />
@@ -1102,14 +1102,14 @@
           </div>
         </div>
 
-        <div id="titleOverlay">🎵 SingWithMe</div>
+        <div id="titleOverlay">♪ SingWithMe</div>
 
         <div id="errorActionBar">
-          <div id="errorActionText">⚠ ตัวเล่น YouTube บนทีวีแจ้ง Error 5 (หยุดรีโหลดอัตโนมัติแล้วเพื่อไม่ให้จอกระพริบ)</div>
+          <div id="errorActionText">! ตัวเล่น YouTube บนทีวีแจ้ง Error 5 (หยุดรีโหลดอัตโนมัติแล้วเพื่อไม่ให้จอกระพริบ)</div>
           <div class="error-action-btns">
-            <button id="btnErrRetry">🔄 โหลดใหม่ครั้งเดียว</button>
-            <button id="btnErrEmbed">🎬 สลับโหมด Embed ตรง</button>
-            <button id="btnErrExternal">↗ เปิดในแอป YouTube</button>
+            <button id="btnErrRetry">↻ โหลดใหม่ครั้งเดียว</button>
+            <button id="btnErrEmbed">YT สลับโหมด Embed ตรง</button>
+            <button id="btnErrExternal">-> เปิดในแอป YouTube</button>
             <button id="btnErrDismiss">ปิดแถบนี้</button>
           </div>
         </div>
@@ -1122,24 +1122,24 @@
           <button id="btnPlayPause" class="btn-player" title="เล่น / พัก">▶</button>
           <button id="btnStop" class="btn-player" title="หยุด">⏹</button>
           <button id="btnNext" class="btn-player" title="เพลงถัดไป (F9)">⏭</button>
-          <button id="btnReloadYt" class="btn-player" title="รีโหลดตัวเล่นต่อจากวินาทีเดิม">🔄</button>
+          <button id="btnReloadYt" class="btn-player" title="รีโหลดตัวเล่นต่อจากวินาทีเดิม">↻</button>
           <div id="lblTime">00:00 / 00:00</div>
           <input id="trkSeek" type="range" min="0" max="1000" value="0" />
-          <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง (M)">🔊</button>
+          <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง (M)">VOL</button>
           <input id="trkVolume" type="range" min="0" max="100" value="85" />
-          <button id="btnFullscreen" class="btn-player" title="เต็มจอ (F)">⛶</button>
-          <button id="btnToggleRight" class="btn-player" title="แผงเครื่องมือขวา">🎛</button>
+          <button id="btnFullscreen" class="btn-player" title="เต็มจอ (F)">[ ]</button>
+          <button id="btnToggleRight" class="btn-player" title="แผงเครื่องมือขวา">EQ</button>
         </div>
       </div>
     </main>
 
     <!-- RIGHT PANEL -->
     <aside id="pnlRight" class="side-panel unpinned hidden-panel">
-      <button id="btnPinRight" class="btn-pin">📌 ปักหมุดแผงนี้</button>
+      <button id="btnPinRight" class="btn-pin">[Pin] ปักหมุดแผงนี้</button>
       <div class="right-content">
         <div class="tool-card">
           <h4>
-            <span>📺 โหมดสมาร์ททีวี</span>
+            <span>TV โหมดสมาร์ททีวี</span>
             <span id="lblTvModeVal" class="status-badge">ปิด</span>
           </h4>
           <button id="btnSmartTvMode" class="btn-toggle">โหมดทีวี: ปิด — คลิกเพื่อเปิด</button>
@@ -1149,20 +1149,20 @@
 
         <div class="tool-card">
           <h4>
-            <span>🎬 โหมดตัวเล่น YouTube</span>
+            <span>YT โหมดตัวเล่น YouTube</span>
             <span id="lblEngineVal" class="status-badge">API</span>
           </h4>
           <div class="mode-grid">
             <button class="btn-mode active" data-engine="api">API (รันคิวออโต้)</button>
             <button class="btn-mode" data-engine="embed">Embed ตรง (ทีวีเก่า)</button>
           </div>
-          <button id="btnOpenExternalYt" class="btn-secondary-full">↗ เปิดเพลงนี้ในแอป YouTube / SmartTube</button>
+          <button id="btnOpenExternalYt" class="btn-secondary-full">-> เปิดเพลงนี้ในแอป YouTube / SmartTube</button>
           <p class="tool-note">หาก API ขึ้น Error 5 ให้สลับเป็น "Embed ตรง" (กด ⏭ เองเมื่อจบเพลง) หรือกดเปิดในแอป YouTube ของทีวี</p>
         </div>
 
         <div class="tool-card">
           <h4>
-            <span>📺 คุมความชัด YouTube</span>
+            <span>TV คุมความชัด YouTube</span>
             <span id="lblQualityCapVal" class="status-badge">อัตโนมัติ</span>
           </h4>
           <div class="quality-grid">
@@ -1184,20 +1184,20 @@
         </div>
 
         <div class="tool-card">
-          <h4>📂 เปิดไฟล์จากเครื่อง</h4>
+          <h4>ไฟล์ เปิดไฟล์จากเครื่อง</h4>
           <button id="btnOpenLocal" class="btn-full">เลือกไฟล์ MP4 / MKV / MP3 / WAV</button>
           <p class="tool-note">หรือลากไฟล์จากเครื่องมาวางบนจอวิดีโอตรงกลางได้ทันที</p>
         </div>
 
         <div class="tool-card">
-          <h4>🎙 ตัดเสียงร้องด่วน (L - R)</h4>
+          <h4>VOCAL ตัดเสียงร้องด่วน (L - R)</h4>
           <button id="btnVocalCut" class="btn-toggle">ปิดอยู่ — คลิกเพื่อเปิด</button>
           <p class="tool-note">ใช้งานได้กับไฟล์ที่เปิดจากเครื่อง (เพลงจาก YouTube ติดข้อจำกัดความปลอดภัยของเบราว์เซอร์)</p>
         </div>
 
         <div class="tool-card">
           <h4>
-            <span>⏩ ความเร็วเพลง</span>
+            <span>>> ความเร็วเพลง</span>
             <span id="lblSpeedVal">1.00x</span>
           </h4>
           <div class="speed-row">
@@ -1207,14 +1207,14 @@
         </div>
 
         <div class="tool-card">
-          <h4>🎉 เอฟเฟกต์เสียงเชียร์ (คีย์ 1–6)</h4>
+          <h4>SFX เอฟเฟกต์เสียงเชียร์ (คีย์ 1–6)</h4>
           <div class="sfx-grid">
-            <button class="btn-sfx" data-sfx="clap">👏 ปรบมือ</button>
-            <button class="btn-sfx" data-sfx="cheer">🎉 เฮ!</button>
-            <button class="btn-sfx" data-sfx="drum">🥁 กลอง</button>
-            <button class="btn-sfx" data-sfx="horn">📢 แตร</button>
-            <button class="btn-sfx" data-sfx="bell">🔔 ติ๊ง</button>
-            <button class="btn-sfx" data-sfx="haha">🤣 ฮา</button>
+            <button class="btn-sfx" data-sfx="clap">ปรบมือ</button>
+            <button class="btn-sfx" data-sfx="cheer">SFX เฮ!</button>
+            <button class="btn-sfx" data-sfx="drum">กลอง</button>
+            <button class="btn-sfx" data-sfx="horn">แตร</button>
+            <button class="btn-sfx" data-sfx="bell">ติ๊ง</button>
+            <button class="btn-sfx" data-sfx="haha">ฮา</button>
           </div>
         </div>
       </div>
@@ -1462,7 +1462,7 @@
       var overlayTimer = null;
       function showTitleOverlay(title) {
         clearTimeout(overlayTimer);
-        el.titleOverlay.textContent = '🎵  ' + title;
+        el.titleOverlay.textContent = '♪ ' + title;
         el.titleOverlay.classList.add('show');
         overlayTimer = setTimeout(function () {
           el.titleOverlay.classList.remove('show');
@@ -1479,7 +1479,7 @@
 
       function applyPinUI(panel, btn, pinned) {
         btn.classList.toggle('pinned', pinned);
-        btn.textContent = pinned ? '📌 ปักหมุดแล้ว (คลิกเพื่อปลด)' : '📌 ปักหมุดแผงนี้';
+        btn.textContent = pinned ? '[Pin] ปักหมุดแล้ว (คลิกเพื่อปลด)' : '[Pin] ปักหมุดแผงนี้';
         panel.classList.toggle('unpinned', !pinned);
         if (pinned) panel.classList.remove('hidden-panel');
         requestAnimationFrame(applyYouTubeQualityCap);
@@ -1990,10 +1990,10 @@
                 : (code === 5
                   ? 'Error 5: ตัวถอดรหัสภาพ WebView ของทีวีเล่นสตรีมนี้ไม่ได้ (หยุดรีโหลดซ้ำแล้ว)'
                   : 'ไม่สามารถเล่นวิดีโอ YouTube นี้ได้ (Error ' + code + ')');
-              el.lblNowPlaying.textContent = '⚠ ' + msg;
+              el.lblNowPlaying.textContent = '! ' + msg;
               showToast(msg);
               if (code === 5) {
-                showErrorActionBar('⚠ พบ Error 5 บนเบราว์เซอร์ทีวี — เลือกลอง "Embed ตรง", "เปิดในแอป YouTube" หรือทดสอบเปิดเว็บผ่าน Firefox แทน');
+                showErrorActionBar('! พบ Error 5 บนเบราว์เซอร์ทีวี — เลือกลอง "Embed ตรง", "เปิดในแอป YouTube" หรือทดสอบเปิดเว็บผ่าน Firefox แทน');
               }
             }
           }
@@ -2188,7 +2188,7 @@
         var keyword = el.txtSearch.value.trim();
         if (!keyword) return;
 
-        el.flpSearch.innerHTML = '<div class="empty-placeholder">⏳ กำลังค้นหาเพลงจาก YouTube...</div>';
+        el.flpSearch.innerHTML = '<div class="empty-placeholder">... กำลังค้นหาเพลงจาก YouTube...</div>';
 
         var directId = extractVideoId(keyword);
         if (window.location.protocol === 'file:' && directId) {
@@ -2337,7 +2337,7 @@
               '<button class="btn-play-queue" title="เล่นเพลงนี้ทันที">▶</button>' +
               '<button class="btn-move-queue btn-move-up" title="เลื่อนขึ้น"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
               '<button class="btn-move-queue btn-move-down" title="เลื่อนลง"' + (idx === state.queue.length - 1 ? ' disabled' : '') + '>▼</button>' +
-              '<button class="btn-del-queue" title="ลบออกจากคิว">🗑</button>' +
+              '<button class="btn-del-queue" title="ลบออกจากคิว">ลบ</button>' +
             '</div>';
 
           row.addEventListener('click', function () {
@@ -2601,7 +2601,7 @@
 
       function toggleMute() {
         state.isMuted = !state.isMuted;
-        el.btnMute.textContent = state.isMuted ? '🔇' : '🔊';
+        el.btnMute.textContent = state.isMuted ? 'MUTE' : 'VOL';
         if (state.ytReady && state.ytPlayer && !state.activeEmbedFallback) {
           try {
             if (state.isMuted) state.ytPlayer.mute(); else state.ytPlayer.unMute();
@@ -2615,7 +2615,7 @@
       el.trkVolume.addEventListener('input', function () {
         state.volume = Number(el.trkVolume.value);
         state.isMuted = state.volume === 0;
-        el.btnMute.textContent = state.isMuted ? '🔇' : '🔊';
+        el.btnMute.textContent = state.isMuted ? 'MUTE' : 'VOL';
         if (state.ytReady && state.ytPlayer && !state.activeEmbedFallback) {
           try {
             state.ytPlayer.unMute();
