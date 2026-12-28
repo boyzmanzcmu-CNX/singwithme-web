@@ -2972,6 +2972,31 @@
           handleSongEnded();
           return;
         }
+        // Home: เริ่มเล่นเพลงปัจจุบันใหม่ที่ 00:00 (หรือเริ่มเพลงแรกในคิวถ้ายังไม่ได้เล่น)
+        if (key === 'Home' && !isInputFocused()) {
+          e.preventDefault();
+          if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
+            state.ytPlayer.seekTo(0, true);
+            state.ytPlayer.playVideo();
+            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
+          } else if (state.mode === 'local') {
+            el.localVideo.currentTime = 0;
+            var p = el.localVideo.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
+          } else if (state.currentIndex >= 0 && state.currentIndex < state.queue.length) {
+            playQueueIndex(state.currentIndex);
+          } else if (state.queue.length > 0) {
+            playQueueIndex(0);
+          }
+          return;
+        }
+        // End: จบเพลงที่เล่น แล้วเล่นเพลงถัดไป (ลบเพลงเดิมหรือไม่ตามเงื่อนไข chkAutoRemove)
+        if (key === 'End' && !isInputFocused()) {
+          e.preventDefault();
+          handleSongEnded();
+          return;
+        }
         if (key === 'MediaPlayPause') {
           e.preventDefault();
           togglePlayPause();
@@ -3032,4 +3057,4 @@
   </script>
 </body>
 </html>
-กำลังแสดง index-svg.html
+กำลังแสดง index-v2.html
