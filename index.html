@@ -1,5 +1,3 @@
-index-v3.html
-100%
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -1096,6 +1094,137 @@ index-v3.html
       margin-top: -3px;
       color: #a99bff;
     }
+
+    /* Help Modal (F1) */
+    #helpModalBackdrop {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 110;
+      padding: 16px;
+    }
+    #helpModalBackdrop.open { display: flex; }
+
+    .help-modal-box {
+      width: 96vw;
+      max-width: 680px;
+      max-height: 86vh;
+      background: #1d1d2d;
+      border: 1px solid #55557a;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.8);
+    }
+
+    .help-modal-header {
+      padding: 14px 18px;
+      background: #151522;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .help-modal-header h3 {
+      margin: 0;
+      font-size: 16.5px;
+      color: #f3f3ff;
+      display: flex;
+      align-items: center;
+    }
+    .help-modal-header .ico {
+      margin-right: 8px;
+      color: #a99bff;
+    }
+
+    .help-modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #d8d8ee;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .help-modal-body::-webkit-scrollbar { width: 8px; }
+    .help-modal-body::-webkit-scrollbar-track { background: #141420; }
+    .help-modal-body::-webkit-scrollbar-thumb { background: #454566; border-radius: 4px; }
+
+    .help-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #2d2d45;
+    }
+    .help-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .help-section h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #b7abff;
+    }
+    .help-section p, .help-section ul {
+      margin: 4px 0;
+    }
+    .help-section ul {
+      padding-left: 20px;
+    }
+    .help-section li {
+      margin-bottom: 4px;
+    }
+
+    .help-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .help-table th, .help-table td {
+      border: 1px solid #353552;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .help-table th {
+      background: #282840;
+      color: #f0f0ff;
+      font-weight: 600;
+    }
+    .help-table tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .kbd-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #2e2e4a;
+      border: 1px solid #595980;
+      border-radius: 4px;
+      color: #ffd43b;
+      white-space: nowrap;
+    }
+
+    .help-modal-footer {
+      padding: 12px 18px;
+      background: #151522;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1180,6 +1309,7 @@ index-v3.html
           <input id="trkSeek" type="range" min="0" max="1000" value="0" />
           <button id="btnMute" class="btn-player" title="ปิด/เปิดเสียง (M)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
           <input id="trkVolume" type="range" min="0" max="100" value="85" />
+          <button id="btnHelp" class="btn-player" title="ช่วยเหลือ / คีย์ลัด (F1)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg></button>
           <button id="btnFullscreen" class="btn-player" title="เต็มจอ (F)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
           <button id="btnToggleRight" class="btn-player" title="แผงเครื่องมือขวา"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="1" x2="7" y1="14" y2="14"/><line x1="9" x2="15" y1="8" y2="8"/><line x1="17" x2="23" y1="16" y2="16"/></svg></button>
         </div>
@@ -1307,6 +1437,106 @@ index-v3.html
     </div>
   </div>
 
+    <!-- Help Modal (F1) -->
+  <div id="helpModalBackdrop">
+    <div class="help-modal-box">
+      <div class="help-modal-header">
+        <h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>ช่วยเหลือและคู่มือการใช้งาน — SingWithMe</h3>
+      </div>
+      <div class="help-modal-body" id="helpModalBody">
+        <div class="help-section">
+          <h4>ผู้พัฒนา (Developer)</h4>
+          <p><strong>boyzmanzcmu@gmail.com</strong></p>
+        </div>
+
+        <div class="help-section">
+          <h4>เงื่อนไขการใช้งาน (Terms of Use)</h4>
+          <p>ใช้สำหรับเล่นในที่พักอาศัย เพื่อความบันเทิงภายในบ้านเท่านั้น ห้ามใช้ในเชิงพาณิชย์ จัดทำเพื่อการศึกษา</p>
+        </div>
+
+        <div class="help-section">
+          <h4>วิธีการใช้งานเว็บแอป SingWithMe</h4>
+          <ul>
+            <li><strong>ค้นหาและเพิ่มเพลง:</strong> พิมพ์ชื่อเพลงหรือศิลปินในช่องค้นหาด้านซ้าย แล้วกด <strong>Enter</strong> (หรือปุ่มแว่นขยาย) จากนั้นคลิกที่รายการเพลงหรือปุ่ม <strong>+</strong> เพื่อเพิ่มเข้าคิว</li>
+            <li><strong>จัดการคิวเพลง:</strong> ลากวางเพื่อสลับลำดับ (โหมดคอมพิวเตอร์) หรือใช้ปุ่มลูกศรขึ้น/ลง และสามารถติ๊ก <em>"ลบเพลงออกเมื่อเล่นจบ"</em> เพื่อให้ระบบลบเพลงอัตโนมัติหลังเล่นจบ</li>
+            <li><strong>บันทึก / นำเข้ารายการเพลง (.kls):</strong> กดปุ่ม <strong>บันทึก</strong> เพื่อเก็บคิวเพลงเป็นไฟล์ <code>.kls</code> และกด <strong>นำเข้า</strong> เพื่อโหลดรายการเพลงเดิมกลับมาเล่น</li>
+            <li><strong>เปิดไฟล์จากเครื่อง:</strong> กดปุ่มเลือกไฟล์ในแผงเครื่องมือด้านขวา หรือลากไฟล์ MP4 / MKV / MP3 / WAV มาวางบนจอวิดีโอตรงกลางได้ทันที (ใช้งานร่วมกับปุ่ม <strong>ตัดเสียงร้อง L - R</strong> ได้)</li>
+            <li><strong>โหมดสมาร์ททีวี / อุปกรณ์เก่า:</strong> หากเจอปัญหา Error 5 ให้เปิดแผงเครื่องมือด้านขวาเพื่อสลับโหมด <strong>Embed ตรง</strong> หรือกดเปิดในแอป YouTube ของทีวี</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h4>ตารางคีย์ลัด (Keyboard Shortcuts)</h4>
+          <table class="help-table">
+            <thead>
+              <tr>
+                <th style="width: 34%;">ปุ่มคีย์ลัด</th>
+                <th>การทำงาน</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="kbd-badge">F1</span></td>
+                <td>เปิด / ปิดหน้าต่างช่วยเหลือนี้</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">Home</span></td>
+                <td>เริ่มเล่นเพลงปัจจุบันใหม่ที่ <strong>00:00</strong> (ถ้ายังไม่เล่นจะเริ่มเพลงแรกในคิว)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">End</span> / <span class="kbd-badge">F9</span> / <span class="kbd-badge">N</span></td>
+                <td>จบเพลงปัจจุบันและข้ามไปเล่นเพลงถัดไป (ลบเพลงเดิมหรือไม่ตามเงื่อนไขที่ติ๊กไว้)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">Space</span></td>
+                <td>เล่น / พักเพลงชั่วคราว</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">←</span> / <span class="kbd-badge">→</span></td>
+                <td>กรอถอยหลัง / เดินหน้าทีละ <strong>5 วินาที</strong></td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">↑</span> / <span class="kbd-badge">↓</span></td>
+                <td>เพิ่ม / ลดระดับเสียงทีละ <strong>5%</strong></td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">+</span> / <span class="kbd-badge">-</span> (หรือ <span class="kbd-badge">[</span> / <span class="kbd-badge">]</span>)</td>
+                <td>เพิ่ม / ลดความเร็วเพลงทีละ <strong>0.05x</strong> (ช่วง 0.75x – 1.25x)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">V</span></td>
+                <td>สลับเปิด/ปิดโหมด <strong>ตัดเสียงร้อง (L - R)</strong> (สำหรับไฟล์จากเครื่อง)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">M</span></td>
+                <td>ปิด / เปิดเสียง (Mute)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">F</span></td>
+                <td>เปิด / ปิดโหมดเต็มจอ (Fullscreen)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">/</span></td>
+                <td>เปิดแผงซ้ายและโฟกัสช่องค้นหาเพลง</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">1</span> – <span class="kbd-badge">6</span></td>
+                <td>เล่นเอฟเฟกต์เสียงเชียร์ (ปรบมือ, เฮ!, กลอง, แตร, ติ๊ง, ฮา)</td>
+              </tr>
+              <tr>
+                <td><span class="kbd-badge">Esc</span></td>
+                <td>ปิดหน้าต่าง Popup / ซ่อนแผงลอยที่ไม่ได้ปักหมุด</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="help-modal-footer">
+        <button id="btnHelpClose" class="modal-btn primary">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1400,6 +1630,9 @@ index-v3.html
         trkSeek: document.getElementById('trkSeek'),
         btnMute: document.getElementById('btnMute'),
         trkVolume: document.getElementById('trkVolume'),
+        btnHelp: document.getElementById('btnHelp'),
+        helpModalBackdrop: document.getElementById('helpModalBackdrop'),
+        btnHelpClose: document.getElementById('btnHelpClose'),
         btnFullscreen: document.getElementById('btnFullscreen'),
         btnSmartTvMode: document.getElementById('btnSmartTvMode'),
         btnManualStart: document.getElementById('btnManualStart'),
@@ -2709,6 +2942,24 @@ index-v3.html
         }
       }
 
+            // === Help Modal (F1) ===
+      function toggleHelpModal(forceOpen) {
+        var shouldOpen = typeof forceOpen === 'boolean'
+          ? forceOpen
+          : !el.helpModalBackdrop.classList.contains('open');
+        if (shouldOpen) {
+          el.helpModalBackdrop.classList.add('open');
+          setTimeout(function () { el.btnHelpClose.focus(); }, 40);
+        } else {
+          el.helpModalBackdrop.classList.remove('open');
+        }
+      }
+      el.btnHelp.addEventListener('click', function () { toggleHelpModal(true); });
+      el.btnHelpClose.addEventListener('click', function () { toggleHelpModal(false); });
+      el.helpModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === el.helpModalBackdrop) toggleHelpModal(false);
+      });
+
       el.btnFullscreen.addEventListener('click', toggleFullscreen);
 
       function setPlaybackSpeed(val) {
@@ -3012,6 +3263,11 @@ index-v3.html
       window.addEventListener('keydown', function (e) {
         var key = e.key || '';
 
+        if (key === 'F1') {
+          e.preventDefault();
+          toggleHelpModal();
+          return;
+        }
         if (key === 'F9' || key === 'MediaTrackNext' || key === 'ChannelUp') {
           e.preventDefault();
           handleSongEnded();
@@ -3029,6 +3285,10 @@ index-v3.html
         }
 
         if (key === 'Escape') {
+          if (el.helpModalBackdrop.classList.contains('open')) {
+            toggleHelpModal(false);
+            return;
+          }
           if (el.modalBackdrop.classList.contains('open')) {
             el.modalBackdrop.classList.remove('open');
             state.pendingImportSongs = null;
@@ -3129,4 +3389,4 @@ index-v3.html
   </script>
 </body>
 </html>
-กำลังแสดง index-v3.html
+กำลังแสดง index-v4.html
