@@ -1,3 +1,5 @@
+index-v3.html
+100%
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2961,38 +2963,56 @@
         }
       });
 
-      // === Smart TV Remote & Wireless Keyboard Shortcuts ===
+      // === Smart TV Remote, Wireless Keyboard & KaraPlayer-Style Shortcuts ===
       var sfxKeyMap = { '1': 'clap', '2': 'cheer', '3': 'drum', '4': 'horn', '5': 'bell', '6': 'haha' };
+
+      function seekRelative(deltaSec) {
+        if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer && typeof state.ytPlayer.getCurrentTime === 'function') {
+          try {
+            var cur = state.ytPlayer.getCurrentTime() || 0;
+            var total = state.ytPlayer.getDuration() || 0;
+            var next = Math.max(0, total > 0 ? Math.min(total, cur + deltaSec) : (cur + deltaSec));
+            state.ytPlayer.seekTo(next, true);
+            showToast((deltaSec > 0 ? 'เดินหน้า ' : 'ย้อนกลับ ') + Math.abs(deltaSec) + ' วินาที (' + formatTime(next) + ')');
+          } catch (err) {}
+        } else if (state.mode === 'local' && el.localVideo.duration > 0) {
+          var nextL = Math.max(0, Math.min(el.localVideo.duration, (el.localVideo.currentTime || 0) + deltaSec));
+          el.localVideo.currentTime = nextL;
+          showToast((deltaSec > 0 ? 'เดินหน้า ' : 'ย้อนกลับ ') + Math.abs(deltaSec) + ' วินาที (' + formatTime(nextL) + ')');
+        }
+      }
+
+      function adjustVolume(delta) {
+        var nextVol = Math.max(0, Math.min(100, state.volume + delta));
+        state.volume = nextVol;
+        state.isMuted = nextVol === 0;
+        el.trkVolume.value = String(nextVol);
+        el.btnMute.innerHTML = state.isMuted ? ICON_MUTE : ICON_VOL;
+        if (state.ytReady && state.ytPlayer && !state.activeEmbedFallback) {
+          try {
+            if (state.isMuted) state.ytPlayer.mute();
+            else {
+              state.ytPlayer.unMute();
+              state.ytPlayer.setVolume(nextVol);
+            }
+          } catch (err) {}
+        }
+        el.localVideo.muted = state.isMuted;
+        el.localVideo.volume = nextVol / 100;
+        showToast('ระดับเสียง: ' + nextVol + '%');
+      }
+
+      function adjustSpeed(delta) {
+        var nextSpd = Math.round((state.speed + delta) * 100) / 100;
+        nextSpd = Math.max(0.75, Math.min(1.25, nextSpd));
+        setPlaybackSpeed(nextSpd);
+        showToast('ความเร็วเพลง: ' + nextSpd.toFixed(2) + 'x');
+      }
 
       window.addEventListener('keydown', function (e) {
         var key = e.key || '';
 
         if (key === 'F9' || key === 'MediaTrackNext' || key === 'ChannelUp') {
-          e.preventDefault();
-          handleSongEnded();
-          return;
-        }
-        // Home: เริ่มเล่นเพลงปัจจุบันใหม่ที่ 00:00 (หรือเริ่มเพลงแรกในคิวถ้ายังไม่ได้เล่น)
-        if (key === 'Home' && !isInputFocused()) {
-          e.preventDefault();
-          if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
-            state.ytPlayer.seekTo(0, true);
-            state.ytPlayer.playVideo();
-            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
-          } else if (state.mode === 'local') {
-            el.localVideo.currentTime = 0;
-            var p = el.localVideo.play();
-            if (p && typeof p.catch === 'function') p.catch(function () {});
-            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
-          } else if (state.currentIndex >= 0 && state.currentIndex < state.queue.length) {
-            playQueueIndex(state.currentIndex);
-          } else if (state.queue.length > 0) {
-            playQueueIndex(0);
-          }
-          return;
-        }
-        // End: จบเพลงที่เล่น แล้วเล่นเพลงถัดไป (ลบเพลงเดิมหรือไม่ตามเงื่อนไข chkAutoRemove)
-        if (key === 'End' && !isInputFocused()) {
           e.preventDefault();
           handleSongEnded();
           return;
@@ -3031,8 +3051,36 @@
 
         if (isInputFocused()) return;
 
+        // Home: เริ่มเล่นเพลงปัจจุบันใหม่ที่ 00:00 (หรือเริ่มเพลงแรกในคิวถ้ายังไม่ได้เล่น)
+        if (key === 'Home') {
+          e.preventDefault();
+          if (state.mode === 'youtube' && !state.activeEmbedFallback && state.ytReady && state.ytPlayer) {
+            state.ytPlayer.seekTo(0, true);
+            state.ytPlayer.playVideo();
+            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
+          } else if (state.mode === 'local') {
+            el.localVideo.currentTime = 0;
+            var p = el.localVideo.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+            showToast('เริ่มเล่นเพลงใหม่ (00:00)');
+          } else if (state.currentIndex >= 0 && state.currentIndex < state.queue.length) {
+            playQueueIndex(state.currentIndex);
+          } else if (state.queue.length > 0) {
+            playQueueIndex(0);
+          }
+          return;
+        }
+
+        // End: จบเพลงที่เล่น แล้วเล่นเพลงถัดไป (ลบเพลงเดิมหรือไม่ตามเงื่อนไข chkAutoRemove)
+        if (key === 'End') {
+          e.preventDefault();
+          handleSongEnded();
+          return;
+        }
+
         var activeTag = document.activeElement ? (document.activeElement.tagName || '').toUpperCase() : '';
-        var activeIsInteractive = activeTag === 'BUTTON' || (document.activeElement && (document.activeElement.classList.contains('search-row') || document.activeElement.classList.contains('queue-row')));
+        var activeIsListRow = document.activeElement && (document.activeElement.classList.contains('search-row') || document.activeElement.classList.contains('queue-row'));
+        var activeIsInteractive = activeTag === 'BUTTON' || activeIsListRow;
 
         if (key === ' ' && !activeIsInteractive) {
           e.preventDefault();
@@ -3042,6 +3090,30 @@
           openLeftPanel();
           el.txtSearch.focus();
           el.txtSearch.select();
+        } else if (key === 'n' || key === 'N') {
+          e.preventDefault();
+          handleSongEnded();
+        } else if (key === 'ArrowLeft') {
+          e.preventDefault();
+          seekRelative(-5);
+        } else if (key === 'ArrowRight') {
+          e.preventDefault();
+          seekRelative(5);
+        } else if (key === 'ArrowUp' && !activeIsListRow) {
+          e.preventDefault();
+          adjustVolume(5);
+        } else if (key === 'ArrowDown' && !activeIsListRow) {
+          e.preventDefault();
+          adjustVolume(-5);
+        } else if (key === '+' || key === '=' || key === ']') {
+          e.preventDefault();
+          adjustSpeed(0.05);
+        } else if (key === '-' || key === '_' || key === '[') {
+          e.preventDefault();
+          adjustSpeed(-0.05);
+        } else if (key === 'v' || key === 'V') {
+          e.preventDefault();
+          el.btnVocalCut.click();
         } else if (key === 'f' || key === 'F') {
           e.preventDefault();
           toggleFullscreen();
@@ -3057,4 +3129,4 @@
   </script>
 </body>
 </html>
-กำลังแสดง index-v2.html
+กำลังแสดง index-v3.html
