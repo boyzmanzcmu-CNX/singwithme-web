@@ -1225,6 +1225,57 @@
       justify-content: flex-end;
       flex-shrink: 0;
     }
+
+    /* Live Stats Card (Online & Visitors) */
+    .stats-grid {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .stat-box {
+      flex: 1;
+      background: #171726;
+      border: 1px solid #353552;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 3px;
+    }
+    .stat-value {
+      font-size: 19px;
+      font-weight: 700;
+      color: #f3f3ff;
+      font-family: Consolas, monospace;
+      line-height: 1.2;
+    }
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3dd68c;
+      display: inline-block;
+      box-shadow: 0 0 6px #3dd68c;
+    }
+    .stat-dot.offline {
+      background: #9b9bb8;
+      box-shadow: none;
+    }
+    .stats-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -1320,6 +1371,28 @@
     <aside id="pnlRight" class="side-panel unpinned hidden-panel">
       <button id="btnPinRight" class="btn-pin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>ปักหมุดแผงนี้</button>
       <div class="right-content">
+        <div class="tool-card" id="cardLiveStats">
+          <h4>
+            <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>สถิติผู้ใช้งาน</span>
+            <span id="lblStatsStatus" class="status-badge">กำลังเชื่อมต่อ...</span>
+          </h4>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label"><span class="stat-dot" id="dotOnline"></span>กำลังออนไลน์</div>
+              <div class="stat-value" id="lblOnlineCount">1</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">ผู้เข้าชมสะสม</div>
+              <div class="stat-value" id="lblVisitorCount">-</div>
+            </div>
+          </div>
+          <div class="stats-meta-row">
+            <span>วันนี้: <strong id="lblTodayCount" style="color:#d8d8ee;">-</strong> ครั้ง</span>
+            <span id="lblStatsNote">Local</span>
+          </div>
+          <p class="tool-note">อัปเดตอัตโนมัติทุก 60 วินาที (รองรับเชื่อม API หลังบ้าน <code>/api/stats</code> บน Vercel)</p>
+        </div>
+
         <div class="tool-card">
           <h4>
             <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>โหมดสมาร์ททีวี</span>
@@ -2581,6 +2654,67 @@
       });
       el.btnSearch.addEventListener('click', performSearch);
 
+      // === Queue Persistence (localStorage) & Refresh Warning ===
+      var QUEUE_STORAGE_KEY = 'singwithme_queue_v1';
+
+      function saveQueueToStorage() {
+        try {
+          var serializable = state.queue
+            .filter(function (s) { return !s.LocalBlobUrl && (s.VideoId || s.VideoUrl); })
+            .map(function (s) {
+              return {
+                VideoId: s.VideoId,
+                Title: s.Title,
+                Channel: s.Channel,
+                DurationText: s.DurationText,
+                ThumbnailUrl: s.ThumbnailUrl,
+                VideoUrl: s.VideoUrl
+              };
+            });
+          if (serializable.length === 0) {
+            localStorage.removeItem(QUEUE_STORAGE_KEY);
+          } else {
+            localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify({
+              queue: serializable,
+              currentIndex: state.currentIndex
+            }));
+          }
+        } catch (e) {}
+      }
+
+      function restoreQueueFromStorage() {
+        try {
+          var raw = localStorage.getItem(QUEUE_STORAGE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.queue) || data.queue.length === 0) return;
+          state.queue = data.queue.map(function (s) {
+            var vid = s.VideoId || extractVideoId(s.VideoUrl) || '';
+            return {
+              VideoId: vid,
+              Title: s.Title || 'ไม่ระบุชื่อเพลง',
+              Channel: s.Channel || '',
+              DurationText: s.DurationText || '',
+              ThumbnailUrl: s.ThumbnailUrl || (vid ? ('https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg') : ''),
+              VideoUrl: s.VideoUrl || (vid ? ('https://www.youtube.com/watch?v=' + vid) : ''),
+              LocalBlobUrl: null,
+              _overlayShown: false
+            };
+          });
+          state.currentIndex = -1;
+          renderQueue();
+          showToast('กู้คืนคิวเพลงเดิม ' + state.queue.length + ' เพลงแล้ว');
+        } catch (e) {}
+      }
+
+      window.addEventListener('beforeunload', function (e) {
+        if (state.queue.length > 0) {
+          saveQueueToStorage();
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
       // === Queue Management ===
       function addSongToQueue(song) {
         var vid = song.VideoId || extractVideoId(song.VideoUrl) || '';
@@ -2597,6 +2731,7 @@
 
         state.queue.push(item);
         renderQueue();
+        saveQueueToStorage();
         showToast('เพิ่มเข้าคิว: ' + item.Title);
 
         if (state.currentIndex === -1) {
@@ -2611,6 +2746,7 @@
         state.queue.splice(toIdx, 0, moved);
         state.currentIndex = currentSongRef ? state.queue.indexOf(currentSongRef) : -1;
         renderQueue();
+        saveQueueToStorage();
       }
 
       function renderQueue() {
@@ -2712,6 +2848,7 @@
           state.currentIndex -= 1;
         }
         renderQueue();
+        saveQueueToStorage();
       }
 
       // === Playback Control ===
@@ -2810,6 +2947,7 @@
           state.queue.splice(idx, 1);
           state.currentIndex = -1;
           renderQueue();
+          saveQueueToStorage();
           if (idx < state.queue.length) {
             playQueueIndex(idx);
           } else {
@@ -2985,6 +3123,7 @@
         state.queue = [];
         state.currentIndex = -1;
         renderQueue();
+        saveQueueToStorage();
         stopPlayback('พื้นที่จอวิดีโอคาราโอเกะ');
       });
 
@@ -3152,6 +3291,7 @@
           });
         });
         renderQueue();
+        saveQueueToStorage();
         showToast('นำเข้ารายการเพลง ' + songs.length + ' เพลงเรียบร้อย');
         if (state.currentIndex === -1 && state.queue.length > startIdx) {
           playQueueIndex(startIdx);
@@ -3394,8 +3534,120 @@
           playSfx(sfxKeyMap[key]);
         }
       });
+
+      // Restore saved queue on page load
+      restoreQueueFromStorage();
+
+      // === Live Online & Visitor Stats (Top of Right Panel) ===
+      (function initLiveStats() {
+        var elOnline = document.getElementById('lblOnlineCount');
+        var elVisitor = document.getElementById('lblVisitorCount');
+        var elToday = document.getElementById('lblTodayCount');
+        var elStatus = document.getElementById('lblStatsStatus');
+        var elNote = document.getElementById('lblStatsNote');
+        var elDot = document.getElementById('dotOnline');
+        if (!elOnline || !elVisitor) return;
+
+        var CLIENT_ID_KEY = 'singwithme_client_id';
+        var LOCAL_TOTAL_KEY = 'singwithme_local_visitors';
+        var LOCAL_TODAY_KEY = 'singwithme_local_today';
+        var LOCAL_DATE_KEY = 'singwithme_local_date';
+        var SESSION_COUNTED_KEY = 'singwithme_session_counted';
+
+        function getClientId() {
+          try {
+            var id = localStorage.getItem(CLIENT_ID_KEY);
+            if (!id) {
+              id = 'u_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+              localStorage.setItem(CLIENT_ID_KEY, id);
+            }
+            return id;
+          } catch (e) {
+            return 'u_guest_' + Math.random().toString(36).slice(2);
+          }
+        }
+
+        function getTodayStr() {
+          var d = new Date();
+          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function updateLocalFallback() {
+          try {
+            var today = getTodayStr();
+            var savedDate = localStorage.getItem(LOCAL_DATE_KEY);
+            var total = parseInt(localStorage.getItem(LOCAL_TOTAL_KEY) || '0', 10) || 0;
+            var todayCount = (savedDate === today) ? (parseInt(localStorage.getItem(LOCAL_TODAY_KEY) || '0', 10) || 0) : 0;
+
+            if (!sessionStorage.getItem(SESSION_COUNTED_KEY)) {
+              total += 1;
+              todayCount += 1;
+              localStorage.setItem(LOCAL_TOTAL_KEY, String(total));
+              localStorage.setItem(LOCAL_TODAY_KEY, String(todayCount));
+              localStorage.setItem(LOCAL_DATE_KEY, today);
+              sessionStorage.setItem(SESSION_COUNTED_KEY, '1');
+            } else if (total === 0) {
+              total = 1;
+              todayCount = 1;
+            }
+
+            elOnline.textContent = '1';
+            elVisitor.textContent = total.toLocaleString();
+            if (elToday) elToday.textContent = todayCount.toLocaleString();
+            if (elStatus) {
+              elStatus.textContent = 'นับเฉพาะเครื่อง';
+              elStatus.classList.add('warn');
+            }
+            if (elNote) elNote.textContent = 'รอเชื่อม /api/stats';
+            if (elDot) elDot.classList.add('offline');
+          } catch (e) {
+            elOnline.textContent = '1';
+            elVisitor.textContent = '1';
+          }
+        }
+
+        function fetchStats(isFirstVisit) {
+          if (window.location.protocol === 'file:') {
+            updateLocalFallback();
+            return;
+          }
+          var cid = getClientId();
+          var url = '/api/stats?id=' + encodeURIComponent(cid) + (isFirstVisit ? '&visit=1' : '');
+          fetch(url, { cache: 'no-store' })
+            .then(function (resp) {
+              if (!resp.ok) throw new Error('HTTP ' + resp.status);
+              return resp.json();
+            })
+            .then(function (data) {
+              if (!data || typeof data.online !== 'number') throw new Error('Invalid');
+              elOnline.textContent = Number(data.online).toLocaleString();
+              elVisitor.textContent = Number(data.visitors || 0).toLocaleString();
+              if (elToday && typeof data.today === 'number') {
+                elToday.textContent = Number(data.today).toLocaleString();
+              }
+              if (elStatus) {
+                elStatus.textContent = 'ออนไลน์สด';
+                elStatus.classList.remove('warn');
+              }
+              if (elNote) elNote.textContent = 'อัปเดตล่าสุด';
+              if (elDot) elDot.classList.remove('offline');
+            })
+            .catch(function () {
+              updateLocalFallback();
+            });
+        }
+
+        var first = false;
+        try {
+          first = !sessionStorage.getItem('singwithme_api_visited');
+          if (first) sessionStorage.setItem('singwithme_api_visited', '1');
+        } catch (e) {}
+
+        fetchStats(first);
+        setInterval(function () { fetchStats(false); }, 60000);
+      })();
     })();
   </script>
 </body>
 </html>
-กำลังแสดง index-v5.html
+กำลังแสดง index-v7.html
